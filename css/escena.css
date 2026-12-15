@@ -194,3 +194,199 @@
 .luz:nth-child(2n) { animation-duration: 1.3s; animation-delay: -.6s; }
 .luz:nth-child(3n) { animation-duration: 2.2s; animation-delay: -1.1s; }
 .luz--fria { --c: rgba(140, 210, 255, .45); animation-name: destello-hielo; }
+
+/* =========================================================
+   EXPLORACIÓN 2.5D
+   ========================================================= */
+/* Puentes que salen hacia el fondo (arriba) o hacia la cámara (abajo).
+   Un rectángulo de tablas girado con perspectiva: las tablas lejanas se ven
+   más pequeñas solas, sin dibujar nada a mano. */
+.rama { position: absolute; top: 0; width: 0; height: 0; }
+.rama__tablas {
+  position: absolute;
+  left: -105px;
+  width: 210px;
+  height: 262px;
+  background: url(../assets/puente-vertical.png) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: balanceo-puente 3s ease-in-out infinite;
+}
+.rama--arriba .rama__tablas { top: -10px; }
+.rama--abajo .rama__tablas { top: 300px; }
+/* Isla lejana al final del puente: un trocito del destino con una roca debajo */
+.rama__isla {
+  position: absolute;
+  left: -80px;
+  top: 62px;
+  width: 160px;
+  height: 64px;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background-size: 240px auto;
+  background-position: center 70%;
+  box-shadow: 0 0 18px rgba(160, 210, 255, .45);
+  filter: saturate(.8) brightness(.9) blur(.4px);
+  animation: flotar-isla 6s ease-in-out infinite;
+}
+.rama__isla::after {                       /* roca flotante */
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 80%;
+  height: 46px;
+  background: linear-gradient(180deg, #e8f4ff 0 12%, #6b5a4a 12%, #3a2e28);
+  clip-path: polygon(0 0, 100% 0, 78% 55%, 58% 100%, 40% 72%, 22% 50%);
+}
+
+/* Letreros de madera junto a los caminos */
+.letrero { position: absolute; left: 0; top: 0; pointer-events: none; }
+.letrero span {
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  translate: -50% 0;
+  padding: 3px 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #fff6dc;
+  text-shadow: 1px 1px 0 #2a1406;
+  background: linear-gradient(180deg, #9a6233, #6b3e1c);
+  border: 2px solid #3a1f0c;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 #2a1406, 0 0 10px rgba(255, 200, 120, .35);
+  animation: letrero-balanceo 4s ease-in-out infinite;
+  transform-origin: 50% 130%;
+}
+.letrero::before {                         /* palo */
+  content: '';
+  position: absolute;
+  left: -3px;
+  bottom: 0;
+  width: 6px;
+  height: 34px;
+  background: linear-gradient(90deg, #5a3416, #3a1f0c);
+}
+.letrero--tablon span { font-size: 13px; padding: 6px 10px; }
+
+/* Caminos que todavía no llevan a ningún sitio */
+.futuro { position: absolute; left: 0; top: 0; pointer-events: none; }
+.futuro b, .futuro span { position: absolute; left: 0; translate: -50% 0; white-space: nowrap; }
+.futuro b {
+  bottom: 36px;
+  padding: 3px 8px;
+  font-family: var(--fuente-pixel);
+  font-weight: 700;
+  font-size: 11px;
+  color: #1a1200;
+  background: #ffd45c;
+  border: 3px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #1a1200 0 6px, #ffd45c 6px 12px) 4;
+  animation: parpadeo-suave 2s ease-in-out infinite;
+}
+.futuro span { bottom: 16px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
+.futuro::before {                          /* valla */
+  content: '';
+  position: absolute;
+  left: -30px;
+  bottom: 0;
+  width: 60px;
+  height: 14px;
+  background: repeating-linear-gradient(45deg, #e2364a 0 8px, #fff 8px 16px);
+  border: 2px solid #3a0a12;
+  border-radius: 2px;
+}
+
+/* Flechas que indican salidas */
+.flecha-salida { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1000; }
+.flecha-salida i {
+  position: absolute;
+  left: -14px;
+  top: -40px;
+  width: 28px;
+  height: 22px;
+  background: #fff6c9;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 0 6px #ffd45c);
+  animation: flecha-salida 1s ease-in-out infinite;
+}
+.flecha-salida--der i { rotate: -90deg; }
+.flecha-salida span {
+  position: absolute;
+  left: 0;
+  top: -66px;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 12px;
+  text-shadow: 1px 1px 0 #000, 0 0 6px #000;
+}
+
+/* Trozos del decorado que tapan a Noel (pasar por detrás del pozo) */
+.oclusor {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 960px 540px;
+  pointer-events: none;
+  animation: flotar-isla 6s ease-in-out infinite;
+}
+
+/* Reflejo en el hielo: copia volteada del sprite que se desvanece */
+.ent__reflejo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 0;
+  transform: translate(-50%, calc(var(--z, 0) * 1px)) scale(var(--esc, 1)) scaleX(var(--dir, 1));
+  opacity: .35;
+  filter: blur(.6px) saturate(.7) hue-rotate(10deg);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 70%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 70%);
+  pointer-events: none;
+}
+.ent__reflejo .sprite { transform: scaleY(-1); }
+.ent__reflejo .sprite { animation-name: sprite-bucle; }
+.ent__reflejo .sprite.una { animation-name: sprite-una; }
+
+/* Maniquí de entrenamiento: se tambalea hacia el lado del golpe */
+.ent--maniqui.tambalea .ent__cuerpo .sprite { animation: tambalear .7s ease-out; transform-origin: 50% 100%; }
+@keyframes tambalear {
+  20% { rotate: calc(var(--lado, 1) * 14deg); }
+  45% { rotate: calc(var(--lado, 1) * -8deg); }
+  70% { rotate: calc(var(--lado, 1) * 4deg); }
+  to  { rotate: 0deg; }
+}
+.paja {                                    /* briznas de paja que salen al golpear */
+  position: absolute;
+  width: 10px;
+  height: 3px;
+  background: #e8c060;
+  border-radius: 2px;
+  animation: paja .7s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes paja { to { translate: var(--x) var(--y); rotate: var(--r); opacity: 0; } }
+
+/* Copo asomando detrás del barril */
+.ent--copo.escondido .ent__cuerpo { clip-path: inset(0 45% 0 0); animation: asomarse 2.4s ease-in-out infinite; }
+@keyframes asomarse { 0%, 60%, 100% { filter: brightness(.75); } 70%, 90% { filter: brightness(1.1); } }
+
+@keyframes letrero-balanceo { 50% { rotate: 2deg; } }
+@keyframes parpadeo-suave { 50% { filter: brightness(1.25); } }
+@keyframes flecha-salida { 50% { translate: 0 8px; } }
+
+/* Puerta del palacio: se ilumina cuando la sala está despejada */
+.puerta-brillo {
+  position: absolute;
+  left: 808px;
+  top: 158px;
+  width: 104px;
+  height: 196px;
+  border-radius: 52px 52px 4px 4px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 70%, rgba(190, 240, 255, .55), transparent 70%);
+  box-shadow: 0 0 30px rgba(160, 230, 255, .6), inset 0 0 20px rgba(255, 255, 255, .5);
+  mix-blend-mode: screen;
+  transition: opacity .8s ease;
+}
+.puerta-brillo.activa { opacity: 1; animation: puerta-late 1.6s ease-in-out infinite; }
+@keyframes puerta-late { 50% { filter: brightness(1.4); } }

@@ -38,7 +38,7 @@
 /* ---------- Números de daño y curación ---------- */
 .num {
   position: absolute;
-  font-family: var(--fuente);
+  font-family: var(--fuente-pixel);
   font-weight: 700;
   font-size: 22px;
   color: #fff;
@@ -148,7 +148,8 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-family: var(--fuente);
+  font-family: var(--fuente-pixel);
+  font-weight: 700;
   color: var(--oro);
   text-shadow: 2px 2px 0 #4a2600, 0 0 10px rgba(255, 212, 92, .7);
   opacity: 0;

@@ -65,6 +65,7 @@
   inset: 0;
   display: grid;
   place-items: center;
+  font-family: var(--fuente-pixel);
   font-size: 11px;
   font-weight: 700;
   text-shadow: 1px 1px 0 #000;
@@ -186,6 +187,7 @@
   border: 2px solid #fff;
   border-radius: 6px;
   background: #b0263a;
+  font-family: var(--fuente-pixel);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -289,3 +291,253 @@
   border: var(--borde-ventana);
   border-radius: 10px;
 }
+
+/* =========================================================
+   HUD v2: objetivo, contadores, barra de acciones, mensajes
+   ========================================================= */
+/* Iconos pixel desde las dos tiras de iconos (--i = índice) */
+.pix { background-repeat: no-repeat; image-rendering: pixelated; }
+.pix--ico { background-image: url('../assets/sprites/iconos.png'); }
+.pix--obj { background-image: url('../assets/sprites/objetos.png'); }
+.toast__icono.pix--ico { background-size: calc(12 * 44px) 44px; background-position: calc(var(--i) * -44px) 0; }
+.toast__icono.pix--obj { background-size: calc(9 * 44px) 44px; background-position: calc(var(--i) * -44px) 0; }
+.mini-obj {
+  width: 22px;
+  height: 22px;
+  background: url('../assets/sprites/objetos.png') no-repeat;
+  background-size: calc(9 * 22px) 22px;
+  background-position: calc(var(--i) * -22px) 0;
+  image-rendering: pixelated;
+}
+
+/* Objetivo actual, siempre a la vista */
+.hud__jugador { flex-wrap: wrap; max-width: 420px; }
+.hud__objetivo {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 400px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(8, 14, 50, .88), rgba(8, 14, 50, .55));
+  border-left: 3px solid var(--oro);
+  font-size: 14px;
+  text-shadow: 1px 1px 0 #000;
+}
+.hud__objetivo-etq { padding: 1px 6px; border-radius: 3px; background: var(--oro); color: #2a1600; font-family: var(--fuente-pixel); font-weight: 700; font-size: 10px; letter-spacing: 1px; text-shadow: none; }
+.hud__objetivo b { flex: 1; color: #fff6c9; }
+.hud__objetivo kbd { font-size: 10px; opacity: .8; }
+.hud__objetivo.nuevo { animation: objetivo-nuevo 1.2s ease; }
+@keyframes objetivo-nuevo { 0% { translate: -30px 0; opacity: 0; } 30% { translate: 0 0; opacity: 1; box-shadow: 0 0 18px var(--oro); } 100% { box-shadow: none; } }
+
+/* Contadores: una sola cápsula */
+.inventario {
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(8, 14, 50, .75);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .15);
+}
+.objeto { background: none; padding: 1px 6px; font-family: var(--fuente-pixel); font-weight: 700; }
+.objeto small { font-size: 12px; opacity: .7; }
+.objeto em { display: none; font-style: normal; font-size: 9px; padding: 1px 4px; border-radius: 3px; background: var(--oro); color: #2a1600; }
+.objeto--cristal.mejorable { color: #9ee6ff; animation: cristal-mejorable 1s ease-in-out infinite alternate; }
+.objeto--cristal.mejorable em { display: inline; }
+@keyframes cristal-mejorable { to { filter: drop-shadow(0 0 6px #6fd6ff); } }
+.piezas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(8, 14, 50, .75);
+  font-family: var(--fuente-pixel);
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--oro);
+}
+.piezas[hidden] { display: none; }
+.piezas .mini-obj { filter: grayscale(1) brightness(.45); transition: filter .4s; }
+.piezas .mini-obj.on { filter: drop-shadow(0 0 4px #ffd45c); animation: espiritu-gana .8s ease; }
+
+/* Ayuda de movimiento: más grande y con contraste */
+.ayuda-teclas {
+  left: 12px;
+  right: auto;
+  bottom: 12px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 2px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(6, 10, 36, .82);
+  border: 2px solid rgba(255, 255, 255, .25);
+  font-size: 12px;
+  color: #fff;
+}
+.ayuda-teclas.visible { opacity: 1; }
+.ayuda-teclas span { display: inline-flex; align-items: center; gap: 2px; margin-right: 5px; }
+.ayuda-teclas kbd { font-size: 11px; min-width: 1.4em; padding: 0 .25em; background: #e8f0ff; color: #0b1447; border-color: #fff; border-bottom-color: #7d8fc8; }
+
+/* Barra de acciones (Flexbox) */
+.acciones {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 24;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+.hud.visible ~ .acciones { opacity: 1; }
+.accion {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #3a52c4, #121a5c);
+  border: 2px solid #f4f8ff;
+  box-shadow: 0 0 0 2px #0a0f33, 0 4px 10px rgba(0, 0, 0, .5);
+  transition: filter .2s, transform .2s;
+}
+.accion > span { position: absolute; bottom: -1px; left: 0; right: 0; text-align: center; font-size: 9px; color: #dfe9ff; text-shadow: 1px 1px 0 #000; }
+.accion kbd { position: absolute; top: -8px; left: -6px; font-size: 11px; background: #e8f0ff; color: #0b1447; border-color: #fff; border-bottom-color: #7d8fc8; }
+.accion .ic { width: 30px; height: 30px; margin-bottom: 8px; }
+.accion .pix--ico { background-size: calc(12 * 30px) 30px; background-position: calc(var(--i) * -30px) 0; }
+.accion .coste { position: absolute; top: 2px; right: 4px; font-size: 9px; color: var(--oro); letter-spacing: -1px; }
+.accion .cantidad { position: absolute; top: 1px; right: 4px; font-family: var(--fuente-pixel); font-weight: 700; font-size: 13px; text-shadow: 1px 1px 0 #000; }
+.accion.no { filter: grayscale(.85) brightness(.6); }
+.accion.bloqueado { filter: grayscale(1) brightness(.4); }
+.accion.bloqueado::after { content: '🔒'; position: absolute; font-size: 18px; }
+/* Recarga de la esquiva: un "reloj" con conic-gradient */
+.accion[data-slot="esquiva"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: conic-gradient(rgba(0, 0, 0, .65) calc(var(--p, 0) * 360deg), transparent 0);
+}
+/* Icono del bastón de caramelo hecho con CSS */
+.ic--baston { position: relative; }
+.ic--baston::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 10px;
+  width: 7px;
+  height: 24px;
+  background: repeating-linear-gradient(-45deg, #fff 0 4px, #e2364a 4px 8px);
+  border-radius: 3px;
+  rotate: 25deg;
+}
+.ic--baston::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border: 6px solid #e2364a;
+  border-bottom-color: transparent;
+  border-left-color: #fff;
+  border-radius: 50%;
+  rotate: 25deg;
+}
+/* Icono de esquiva: tres rayas de velocidad */
+.ic--esquiva { background: linear-gradient(#cfe6ff, #cfe6ff) 4px 8px / 20px 4px, linear-gradient(#fff, #fff) 0 15px / 30px 4px, linear-gradient(#cfe6ff, #cfe6ff) 8px 22px / 18px 4px; background-repeat: no-repeat; filter: drop-shadow(0 0 4px #6fd6ff); }
+
+/* Mensajes cortos («Sin galletas», «¡Sin ATB!»…) */
+.mensaje {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  z-index: 33;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  padding: 9px 18px;
+  translate: -50% 20px;
+  border-radius: 8px;
+  background: rgba(6, 10, 36, .92);
+  border: 2px solid var(--oro);
+  box-shadow: 0 0 0 2px #0a0f33, 0 8px 20px rgba(0, 0, 0, .5);
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease, translate .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+.mensaje.visible { opacity: 1; translate: -50% 0; }
+.mensaje__icono { width: 22px; height: 22px; flex: none; background: url('../assets/sprites/iconos.png') no-repeat; background-size: calc(12 * 22px) 22px; }
+.mensaje__icono--galleta { background-position: 0 0; }
+.mensaje__icono--atb { background-position: calc(8 * -22px) 0; }
+.mensaje__icono--bloqueo { background-position: calc(9 * -22px) 0; filter: grayscale(1); }
+.mensaje__icono[class$="--"] { display: none; }
+
+/* Panel del tutorial */
+.tutorial {
+  position: absolute;
+  left: 50%;
+  top: 92px;
+  z-index: 28;
+  width: 380px;
+  padding: 10px 16px 12px;
+  translate: -50% -20px;
+  text-align: center;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(58, 82, 196, .95), rgba(18, 26, 92, .95));
+  border: var(--borde-ventana);
+  box-shadow: 0 0 0 3px #0a0f33, 0 10px 24px rgba(0, 0, 0, .5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s, translate .3s;
+}
+.tutorial.visible { opacity: 1; translate: -50% 0; }
+.tutorial.ok { animation: tutorial-ok .5s ease; }
+.tutorial__titulo { font-family: var(--fuente-pixel); font-weight: 700; font-size: 12px; letter-spacing: 2px; color: var(--oro); }
+.tutorial p { margin: 4px 0 6px; font-size: 18px; }
+.tutorial__teclas { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.tutorial__teclas kbd { font-size: 16px; padding: 2px 10px; background: #e8f0ff; color: #0b1447; animation: tecla-pulsa 1s ease-in-out infinite; }
+.tutorial__puntos { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.tutorial__puntos i { width: 10px; height: 10px; border-radius: 50%; background: #2a3570; border: 1px solid #9fb2ff; transition: background .3s; }
+.tutorial__puntos i.hecho { background: var(--verde); }
+.tutorial__puntos i.actual { background: var(--oro); animation: atb-lleno .6s ease-in-out infinite alternate; }
+@keyframes tutorial-ok { 30% { box-shadow: 0 0 0 3px #0a0f33, 0 0 30px var(--verde); scale: 1.05; } }
+@keyframes tecla-pulsa { 50% { translate: 0 2px; border-bottom-width: 2px; } }
+
+/* Cronómetro del desafío del lago */
+.cronometro {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  z-index: 28;
+  translate: -50% 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(6, 10, 36, .9);
+  border: 2px solid #9ee6ff;
+  font-family: var(--fuente-pixel);
+  font-weight: 700;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.cronometro.visible { opacity: 1; }
+.cronometro.prisa { border-color: var(--rojo); color: #ffb0a0; animation: pv-bajo .5s ease-in-out infinite; }
+.escenario.modo-cine .acciones, .escenario.modo-cine .tutorial, .escenario.modo-cine .cronometro { opacity: 0; }
+
+/* Ventana de objeto conseguido: textos que no se cortan */
+.aviso-objeto p { width: 520px; max-width: none; padding: 12px 22px 14px; line-height: 1.45; }
+.aviso-objeto p b { font-family: var(--fuente-pixel); font-weight: 700; font-size: 22px; line-height: 1.3; margin-bottom: 4px; }
+.aviso-objeto__icono.obj { background-image: url('../assets/sprites/objetos.png'); background-size: calc(9 * 96px) 96px; }
+.aviso-objeto__icono.trineo { width: 162px; background: url('../assets/sprites/trineo-idle.png') 0 50% / auto 86px no-repeat; image-rendering: pixelated; }
+
+/* Inventario: iconos de las piezas y lista de misiones */
+.icono--obj { background-image: url('../assets/sprites/objetos.png') !important; background-size: calc(9 * 56px) 56px !important; }
+.icono--trineo { background: url('../assets/sprites/trineo-idle.png') 0 50% / auto 34px no-repeat !important; image-rendering: pixelated; }

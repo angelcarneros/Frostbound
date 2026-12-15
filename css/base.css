@@ -21,7 +21,8 @@
   --magenta: #d65cff;
 
   --fuente-titulo: 'Cinzel Decorative', serif;
-  --fuente: 'Pixelify Sans', 'Courier New', monospace;
+  --fuente: 'DotGothic16', 'Courier New', monospace;        /* textos: legible */
+  --fuente-pixel: 'Pixelify Sans', 'DotGothic16', monospace; /* números y etiquetas */
   --borde-ventana: 3px solid #f4f8ff;
 }
 
@@ -36,7 +37,9 @@ html, body {
   font-family: var(--fuente);
   color: #fff;
   -webkit-font-smoothing: none;
+  font-synthesis: none;            /* DotGothic16 no tiene negrita: no la inventamos */
 }
+b, strong { font-weight: 400; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 kbd {
@@ -47,7 +50,8 @@ kbd {
   border-bottom-width: 4px;
   border-radius: 5px;
   background: #1d2660;
-  font-family: var(--fuente);
+  font-family: var(--fuente-pixel);
+  font-weight: 600;
   font-size: .85em;
   text-align: center;
   line-height: 1.35;

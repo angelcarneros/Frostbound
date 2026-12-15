@@ -51,16 +51,25 @@
 .cine__img.derecha { animation: cine-derecha 16s ease-in-out forwards; }
 .cine__texto {
   position: absolute;
-  left: 90px;
-  right: 90px;
-  bottom: 84px;
+  left: 80px;
+  right: 80px;
+  bottom: 78px;
   z-index: 2;
-  min-height: 60px;
+  min-height: 74px;
+  display: grid;
+  place-items: center;
+  padding: 12px 26px;
   font-size: 20px;
   line-height: 1.5;
   text-align: center;
-  text-shadow: 2px 2px 0 #000, 0 0 12px #000;
+  text-shadow: 2px 2px 0 #000;
+  background: linear-gradient(180deg, rgba(6, 8, 28, .82), rgba(6, 8, 28, .9));
+  border: 2px solid rgba(255, 212, 92, .85);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 8px 30px rgba(0, 0, 0, .6), inset 0 0 20px rgba(255, 212, 92, .08);
+  transition: opacity .4s ease;
 }
+.cine__texto:empty { opacity: 0; }
 .cine__saltar {
   position: absolute;
   top: 74px;
@@ -124,6 +133,8 @@
 .cartel-grande small { display: block; font-family: var(--fuente); font-size: 18px; letter-spacing: 1px; }
 .cartel-grande.nivel   { color: #fff6c9; text-shadow: 3px 3px 0 #a0550a, 0 0 30px #ffd45c; }
 .cartel-grande.mejora  { color: #ffffff; text-shadow: 3px 3px 0 #1d4f9a, 0 0 30px var(--color-baston, #6fe6ff); }
+.cartel-grande.mejorable { color: #fff6c9; font-size: 34px; text-shadow: 3px 3px 0 #1d4f9a, 0 0 24px #6fd6ff; }
+.cartel-grande small { text-shadow: 2px 2px 0 #000, 0 0 8px #000; }
 .cartel-grande.perfecta { color: #bff0ff; text-shadow: 3px 3px 0 #0b1447, 0 0 30px #6fd6ff; font-size: 38px; }
 .cartel-grande.visible { animation: cartel-grande 2.2s ease both; }
 
@@ -211,40 +222,29 @@
 .recogible > * { position: absolute; left: 0; bottom: 0; translate: -50% 0; animation: flotar-objeto 1.6s ease-in-out infinite; }
 .recogible.recogido > * { animation: recoger .5s ease-in forwards; }
 
-.regalo {                                  /* regalo dibujado solo con CSS */
-  width: 26px;
-  height: 22px;
-  background:
-    linear-gradient(90deg, transparent 42%, #ffd45c 42% 58%, transparent 58%),
-    linear-gradient(180deg, #e2364a, #9e1428);
-  border-radius: 3px;
-  box-shadow: 0 0 10px rgba(255, 212, 92, .6), inset 0 -3px 0 rgba(0, 0, 0, .2);
+/* Regalos y piezas del trineo: iconos pixel de assets/sprites/objetos.png */
+.obj-suelo {
+  width: 42px;
+  height: 42px;
+  background: url('../assets/sprites/objetos.png') no-repeat;
+  background-size: calc(9 * 42px) 42px;
+  background-position: calc(var(--i, 0) * -42px) 0;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(255, 212, 92, .8));
 }
-.regalo::before {                          /* tapa */
-  content: '';
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -6px;
-  height: 7px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #c22038 42%, #ffd45c 42% 58%, #c22038 58%);
+.obj-suelo--pieza { width: 56px; height: 56px; background-size: calc(9 * 56px) 56px; background-position: calc(var(--i, 0) * -56px) 0; filter: drop-shadow(0 0 12px #9ee6ff); }
+.copo-cristal {                     /* copos del desafío del lago */
+  width: 24px;
+  height: 24px;
+  background: conic-gradient(from 0deg, #fff 0 8%, transparent 8% 17%, #fff 17% 25%, transparent 25% 33%, #fff 33% 42%, transparent 42% 50%, #fff 50% 58%, transparent 58% 67%, #fff 67% 75%, transparent 75% 83%, #fff 83% 92%, transparent 92%);
+  border-radius: 50%;
+  mask: radial-gradient(circle, #000 25%, transparent 26% 40%, #000 41% 70%, transparent 71%);
+  filter: drop-shadow(0 0 6px #6fd6ff) drop-shadow(0 0 2px #fff);
+  animation: flotar-objeto 1.6s ease-in-out infinite, girar 4s linear infinite !important;
 }
-.regalo::after {                           /* lazo */
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -13px;
-  width: 16px;
-  height: 9px;
-  translate: -50% 0;
-  border: 3px solid #ffd45c;
-  border-radius: 50% 50% 0 0;
-  border-bottom: 0;
-}
-.regalo.verde { background: linear-gradient(90deg, transparent 42%, #fff 42% 58%, transparent 58%), linear-gradient(180deg, #2fc35b, #166b31); }
-.regalo.verde::before { background: linear-gradient(90deg, #1f9e46 42%, #fff 42% 58%, #1f9e46 58%); }
-.regalo.verde::after { border-color: #fff; }
+/* Regalo que se abre al recogerlo (sprite de 6 fotogramas) */
+.regalo-abre { animation: regalo-sube 1.2s ease-out forwards; }
+@keyframes regalo-sube { 70% { opacity: 1; } to { opacity: 0; translate: 0 -30px; } }
 
 .cristal {
   width: 16px;
@@ -300,20 +300,21 @@
 }
 .toast {
   display: grid;
-  grid-template-columns: 40px 1fr;
+  grid-template-columns: 44px 1fr;
   align-items: center;
   gap: 10px;
-  width: 290px;
-  padding: 8px 12px;
+  width: 300px;
+  padding: 8px 14px 8px 10px;
   border: 2px solid var(--oro);
   border-radius: 10px;
-  background: linear-gradient(90deg, rgba(30, 20, 60, .95), rgba(18, 26, 92, .95));
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+  background: linear-gradient(90deg, rgba(30, 20, 60, .96), rgba(18, 26, 92, .96));
+  box-shadow: 0 0 0 2px #0a0f33, 0 6px 20px rgba(0, 0, 0, .5);
   animation: toast 4.2s ease both;
 }
-.toast__icono { font-size: 28px; text-align: center; }
-.toast b { display: block; font-size: 12px; color: var(--oro); letter-spacing: 1px; }
-.toast span { font-size: 15px; }
+.toast__icono { width: 44px; height: 44px; display: grid; place-items: center; font-size: 28px; line-height: 1; }
+.toast__texto { display: grid; gap: 3px; min-width: 0; }
+.toast__texto b { font-family: var(--fuente-pixel); font-weight: 700; font-size: 12px; color: var(--oro); letter-spacing: 1px; line-height: 1.2; }
+.toast__texto span { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 
 /* ---------- Mapa del mundo ---------- */
 .pantalla--mapa { background: radial-gradient(ellipse at 50% 120%, #3d4ea0, #0d1446 60%, #050826); align-content: start; padding-top: 22px; }
@@ -498,3 +499,35 @@
 @keyframes rebote-noel   { to { translate: 0 -8px; } }
 @keyframes creditos      { from { transform: translateY(0); } to { transform: translateY(-100%); } }
 @keyframes derretir-hielo { 40% { scale: 1.1 .9; filter: brightness(2); } to { opacity: 0; scale: .6 1.3; translate: 0 -20px; filter: brightness(3) blur(3px); } }
+
+/* ---------- Pestaña de misiones ---------- */
+.cabecera-lista { font-family: var(--fuente-pixel); font-weight: 700; font-size: 12px; letter-spacing: 2px; color: var(--oro); margin-top: 4px; }
+.mision { display: flex; align-items: center; gap: 8px; }
+.mision em { margin-left: auto; font-style: normal; font-family: var(--fuente-pixel); font-weight: 700; color: #9ee6ff; }
+.mision__marca { width: 16px; height: 16px; flex: none; border-radius: 3px; border: 2px solid #9fb2ff; }
+.mision--hecha { color: #9fe8b4; }
+.mision--hecha .mision__marca { background: var(--verde); border-color: var(--verde); clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); border-radius: 0; }
+.mision--actual { color: #fff6c9; }
+.mision--actual .mision__marca { border-color: var(--oro); background: var(--oro); clip-path: polygon(0 0, 100% 50%, 0 100%); border-radius: 0; animation: cursor-latido .6s ease-in-out infinite alternate; }
+.mision--oculta { opacity: .45; font-style: italic; }
+.inv-desc .pista { display: block; margin-top: 6px; color: #fff6c9; }
+.inv-desc .progreso { display: block; margin-top: 6px; color: #9ee6ff; }
+
+/* ---------- Consejo durante los viajes ---------- */
+.consejo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 91;
+  width: 560px;
+  translate: -50% -50%;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+.consejo b { display: block; margin-bottom: 6px; font-family: var(--fuente-pixel); font-weight: 700; letter-spacing: 3px; color: var(--oro); }
+.consejo.visible { opacity: 1; }
+.consejo::after { content: '❄'; display: block; margin-top: 14px; font-size: 26px; color: var(--hielo-2); animation: girar 2s linear infinite; }
