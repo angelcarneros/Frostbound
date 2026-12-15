@@ -64,7 +64,7 @@ const GUION = {
       await darObjeto(0, '¡3 Galletas de jengibre!', 'Pulsa 2 para comer una y recuperar 40 PV.');
       darGalletas(3);
       await di('mara', 0, 'La ventisca bajó por el Bosque Susurrante. Pero no salgas ahí fuera sin saber manejar ese bastón.');
-      await di('mara', 1, 'Ve al Campo de entrenamiento de la guardia: se llega por el puente que sale hacia el fondo. Después, el arco de piedra de la plaza te llevará al bosque.');
+      await di('mara', 1, 'Ve al Campo de entrenamiento de la guardia: se llega por el Callejón de los Faroles (el puente de detrás del pozo) y, al fondo del callejón, el camino sigue. Después, el arco de piedra de la plaza te llevará al bosque.');
       await di('mara', 2, 'Y otra cosa… la ventisca esparció los regalos de los niños por todas partes. Si los encuentras, tráemelos.');
       f.maraHablado = true;
       desbloquearZona('bosque');
@@ -83,7 +83,7 @@ const GUION = {
       await di('mara', 2, 'Ah, y un consejo de abuela: ese General de juguete del que hablan… carga en línea recta y se aturde al chocar contra la pared. ¡Ahí le das!');
       return;
     }
-    if (!f.tutorial) await di('mara', 0, 'Antes de nada, practica en el Campo de entrenamiento. Está al fondo del primer puente, cariño.');
+    if (!f.tutorial) await di('mara', 0, 'Antes de nada, practica en el Campo de entrenamiento. Se llega por el Callejón de los Faroles, detrás del pozo, y al fondo del callejón, cariño.');
     else if (n > 0) await di('mara', 0, `Has encontrado ${n} regalos. Necesito al menos ${meta} para que el trineo tenga ilusión suficiente. ¡Mira detrás de las cosas!`);
     else await di('mara', 0, 'La ventisca esparció los regalos del pueblo por todas partes: el pueblo, el callejón, el lago, el bosque… ¡Tráemelos!');
     if (estado.galletas < 2) {

@@ -119,19 +119,18 @@ const ESCENAS = {
     ancho: 3360, suelo: [244, 330], escala: 0.72,
     islas: ISLAS_PUEBLO, puentes: PUENTES_PUEBLO,
     /* Zonas pisables [x0, x1, y0, y1]: el camino, la parte de atrás de la plaza y los puentes al fondo y a la cámara */
-    pisable: [[40, 3320, 300, 326], [2610, 3090, 244, 300], [1052, 1108, 250, 300], [2202, 2258, 250, 300], [2302, 2358, 326, 374]],
+    pisable: [[40, 3320, 300, 326], [2610, 3090, 244, 300], [2807, 2863, 244, 300], [1872, 1928, 326, 374]],
     obstaculos: [[2700, 2805, 236, 282], [2866, 2944, 284, 305], [2600, 2672, 236, 264], [3000, 3072, 236, 264]],
     /* Trozos de las islas que tapan a Noel cuando pasa por detrás (el pozo) */
     oclusores: [{ isla: 2, x: 452, y: 150, w: 104, h: 134, base: 305 }],
     ramas: [
-      { x: 1080, dir: 'arriba', destino: 'entrenamiento', nombre: 'Campo de entrenamiento', isla: 'assets/fondos/fondo-entrenamiento.jpg' },
-      { x: 2230, dir: 'arriba', destino: 'callejon',      nombre: 'Callejón de los Faroles', isla: 'assets/fondos/fondo-callejon.jpg' },
-      { x: 2330, dir: 'abajo',  destino: 'lago',          nombre: 'Lago helado' }
+      { x: 2835, dir: 'arriba', destino: 'callejon',      nombre: 'Callejón de los Faroles', isla: 'assets/fondos/fondo-callejon.jpg' },
+      { x: 1900, dir: 'abajo',  destino: 'lago',          nombre: 'Lago helado' }
     ],
     futuro: [[52, 300, 'Calle del Mercado']],
     entradas: { inicio: [380, 314], casa: [525, 312], taller: [1540, 312], arco: [3150, 314],
-                entrenamiento: [1080, 268], callejon: [2230, 268], lago: [2330, 352] },
-    regalos: [['p1', 110, 316], ['p2', 2905, 254], ['p3', 1080, 280]],
+                callejon: [2835, 262], lago: [1900, 352] },
+    regalos: [['p1', 110, 316], ['p2', 2660, 282], ['p3', 1420, 290]],
     luces: [
       [415, 190, 110], [572, 165, 60], [520, 230, 70],
       [1690, 248, 110], [1586, 258, 60], [1925, 250, 70], [1830, 285, 60],
@@ -142,7 +141,7 @@ const ESCENAS = {
     nombre: 'Campo de entrenamiento', clase: 'exterior entrenamiento', zona: 'pueblo',
     fondo: 'assets/fondos/fondo-entrenamiento.jpg', ancho: 960, suelo: [385, 504], escala: 1.1,
     entradas: { abajo: [480, 488] },
-    salidas: [{ rect: [380, 580, 496, 504], dir: 'abajo', destino: 'pueblo', entrada: 'entrenamiento', texto: 'Villa Jengibre' }],
+    salidas: [{ rect: [380, 580, 496, 504], dir: 'abajo', destino: 'callejon', entrada: 'fondo', texto: 'Callejón de los Faroles' }],
     futuro: [[868, 388, 'Camino de la muralla']],
     regalos: [['e1', 50, 400]],
     cofres: [{ id: 'cofre-entrena', x: 175, y: 392, cosas: { cristales: 3 } }],
@@ -151,9 +150,10 @@ const ESCENAS = {
   callejon: {
     nombre: 'Callejón de los Faroles', clase: 'exterior callejon', zona: 'pueblo',
     fondo: 'assets/fondos/fondo-callejon.jpg', ancho: 960, suelo: [410, 506], escala: 1.1,
-    entradas: { abajo: [480, 492] },
-    salidas: [{ rect: [380, 580, 498, 506], dir: 'abajo', destino: 'pueblo', entrada: 'callejon', texto: 'Villa Jengibre' }],
-    futuro: [[486, 414, 'Barrio del Reloj']],
+    entradas: { abajo: [480, 492], fondo: [480, 430] },
+    salidas: [{ rect: [380, 580, 498, 506], dir: 'abajo', destino: 'pueblo', entrada: 'callejon', texto: 'Villa Jengibre' },
+              { rect: [430, 530, 410, 420], dir: 'arriba', destino: 'entrenamiento', entrada: 'abajo', texto: 'Campo de entrenamiento' }],
+    futuro: [[820, 420, 'Barrio del Reloj']],
     oleadas: [['gloomling', 'gloomling'], ['gloomling', 'gloomling', 'gloomling']],
     regalos: [['c1', 228, 416], ['c2', 900, 428]],
     cofres: [{ id: 'cofre-callejon', x: 62, y: 418, cosas: { galletas: 3 } }],
@@ -269,7 +269,7 @@ const ESCENAS = {
 const MISIONES = {
   principal: [
     { id: 'm1', titulo: 'Habla con la abuela Mara', desc: 'Su panadería es la primera casa del pueblo.', hecho: (f) => f.maraHablado },
-    { id: 'm2', titulo: 'Aprende a usar el bastón', desc: 'Ve al Campo de entrenamiento: se llega por el puente que sale hacia el fondo.', hecho: (f) => f.tutorial },
+    { id: 'm2', titulo: 'Aprende a usar el bastón', desc: 'Ve al Campo de entrenamiento: se llega por el Callejón de los Faroles, al fondo del puente de detrás del pozo.', hecho: (f) => f.tutorial },
     { id: 'm3', titulo: 'Sigue la ventisca por el bosque', desc: 'Viaja desde el arco de piedra de la plaza, cruza el Bosque Susurrante y encuentra las minas.', hecho: (f) => f.vistaMina },
     { id: 'm4', titulo: 'Libera al General Cascanueces', desc: 'Algo enorme bloquea el corazón de las Minas de Cristal.', hecho: (f) => f.generalLiberado },
     { id: 'm5', titulo: 'Prepara el trineo volador', desc: 'El palacio está en la isla más alta: solo se llega volando. Completa las misiones secundarias y habla con Pip.', hecho: (f) => f.trineoListo },

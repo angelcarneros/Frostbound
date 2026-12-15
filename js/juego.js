@@ -494,7 +494,7 @@ const MONTAJE = {
     });
 
     // El cofre de la llave estrella está escondido detrás del árbol, junto al pozo
-    const cofre = new Ent('cofre', 2838, 254, { sombra: 60, claseIdle: 'quieto' });
+    const cofre = new Ent('cofre', 2965, 262, { sombra: 60, claseIdle: 'quieto' });
     if (estado.flags.cofreAbierto) cofre.ponerAnim('idle', { una: true, dur: 0.01, forzar: true });
     else cofre.sprite.style.animationPlayState = 'paused';
     otros.push(cofre);
@@ -507,7 +507,7 @@ const MONTAJE = {
       x: 3245, y: 312, texto: 'Viajar', altura: 110,
       accion: async () => {
         if (!estado.flags.maraHablado) { await di('noel', 0, 'Antes de irme debería hablar con la abuela. Su panadería es la primera casa.'); return; }
-        if (!estado.flags.tutorial) { await di('noel', 2, 'Antes de salir ahí fuera debería practicar con el bastón. El Campo de entrenamiento está al fondo del primer puente.'); return; }
+        if (!estado.flags.tutorial) { await di('noel', 2, 'Antes de salir ahí fuera debería practicar con el bastón. El Campo de entrenamiento se llega por el Callejón de los Faroles, al fondo.'); return; }
         abrirMapa();
       }
     });
