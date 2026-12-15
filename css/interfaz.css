@@ -423,31 +423,12 @@
   border-radius: 8px;
   background: conic-gradient(rgba(0, 0, 0, .65) calc(var(--p, 0) * 360deg), transparent 0);
 }
-/* Icono del bastón de caramelo hecho con CSS */
-.ic--baston { position: relative; }
-.ic--baston::before {
-  content: '';
-  position: absolute;
-  left: 13px;
-  top: 10px;
-  width: 7px;
-  height: 24px;
-  background: repeating-linear-gradient(-45deg, #fff 0 4px, #e2364a 4px 8px);
-  border-radius: 3px;
-  rotate: 25deg;
-}
-.ic--baston::after {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 0;
-  width: 14px;
-  height: 14px;
-  border: 6px solid #e2364a;
-  border-bottom-color: transparent;
-  border-left-color: #fff;
-  border-radius: 50%;
-  rotate: 25deg;
+/* Icono del bastón (imagen) en el botón de Atacar */
+.ic--baston {
+  width: 36px !important;
+  height: 36px !important;
+  background: url('../assets/sprites/baston-accion.png') center / contain no-repeat;
+  image-rendering: pixelated;
 }
 /* Icono de esquiva: tres rayas de velocidad */
 .ic--esquiva { background: linear-gradient(#cfe6ff, #cfe6ff) 4px 8px / 20px 4px, linear-gradient(#fff, #fff) 0 15px / 30px 4px, linear-gradient(#cfe6ff, #cfe6ff) 8px 22px / 18px 4px; background-repeat: no-repeat; filter: drop-shadow(0 0 4px #6fd6ff); }
