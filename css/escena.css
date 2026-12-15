@@ -1,0 +1,196 @@
+/* =========================================================
+   FROSTBOUND · escena.css
+   Capas con parallax, decorado, personajes (sprites) y 2.5D
+   ========================================================= */
+.capa { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- Parallax: cada capa se mueve a distinta velocidad ----------
+   JS solo actualiza --cam (la posición de la cámara); CSS hace el resto. */
+.capa--lejana {
+  background: url('../assets/fondos/capa-islas-lejanas.png') repeat-x;
+  background-size: 960px 540px;
+  background-position: calc(var(--cam) * -0.08px) -40px;
+  opacity: .85;
+  animation: flotar-capa 9s ease-in-out infinite;
+}
+.capa--iluminada {
+  background-repeat: repeat-x;
+  background-size: 960px 540px;
+  background-position: calc(var(--cam) * -0.22px) 10px;
+  animation: flotar-capa 7s 1s ease-in-out infinite;
+}
+.capa--nubes {
+  top: auto;
+  height: 300px;
+  bottom: -70px;
+  overflow: hidden;
+}
+.capa--nubes::before {            /* nubes que avanzan solas + parallax */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/fondos/capa-nubes.png') repeat-x;
+  background-size: 960px 540px;
+  background-position-y: -260px;
+  transform: translateX(calc(var(--cam) * -0.45px));
+  width: 400%;
+  animation: nubes-deriva 60s linear infinite;
+}
+.capa--fondo {                     /* interiores y palacio: imagen fija */
+  background-size: cover;
+  background-position: center;
+  transition: filter .6s ease;
+}
+
+/* ---------- Capa de juego: se mueve 1:1 con la cámara ---------- */
+.capa--juego {
+  transform: translateX(calc(var(--cam) * -1px));
+  pointer-events: none;
+}
+.decorado, .entidades, .efectos { position: absolute; left: 0; top: 0; }
+
+/* Islas flotantes: cada una sube y baja suavemente con @keyframes */
+.isla {
+  position: absolute;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  animation: flotar-isla 6s ease-in-out infinite;
+}
+.isla:nth-child(2) { animation-delay: -2s; }
+.isla:nth-child(3) { animation-delay: -4s; }
+
+.puente {
+  position: absolute;
+  height: 80px;
+  background: url('../assets/fondos/puente.png') repeat-x;
+  background-size: auto 80px;
+  animation: balanceo-puente 3s ease-in-out infinite;
+  transform-origin: center top;
+}
+
+.mundo.pueblo .capa--fondo,
+.mundo.interior .capa--lejana, .mundo.interior .capa--iluminada, .mundo.interior .capa--nubes,
+.mundo.palacio .capa--lejana, .mundo.palacio .capa--iluminada, .mundo.palacio .capa--nubes { display: none; }
+
+/* Variaciones de color de las salas del palacio (mismo fondo, otra luz) */
+.mundo.sala-2 .capa--fondo { filter: hue-rotate(-25deg) saturate(1.2) brightness(.9); }
+.mundo.sala-3 .capa--fondo { filter: hue-rotate(40deg) saturate(1.1) brightness(.8); }
+.mundo.jefe-activo .capa--fondo { filter: brightness(.75) saturate(1.2); }
+
+/* ---------- Entidades (personajes, NPCs, cofres) ---------- */
+.ent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.ent__sombra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--sw, 60px);
+  height: calc(var(--sw, 60px) * .28);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 30, .55), transparent 70%);
+  transform: translate(-50%, -50%) scale(var(--ss, 1));
+  transition: transform .08s linear;
+}
+.ent__cuerpo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, calc(var(--z, 0) * -1px)) scale(var(--esc, 1)) scaleX(var(--dir, 1));
+}
+
+/* ---------- Sprites animados con steps() ----------
+   Cada tira tiene --n fotogramas de --w de ancho.
+   Bucle: recorre la tira entera y vuelve al principio.
+   Una vez: se queda en el último fotograma.            */
+.sprite {
+  width: var(--w);
+  height: var(--h);
+  background-image: var(--src);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: sprite-bucle var(--dur, .8s) steps(var(--n)) infinite;
+}
+.sprite.una {
+  animation: sprite-una var(--dur, .5s) steps(var(--n), jump-none) forwards;
+}
+
+/* Respiración extra con CSS encima del sprite (suaviza el idle) */
+.respira .sprite { animation: sprite-bucle var(--dur, .8s) steps(var(--n)) infinite, respirar 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.flota .sprite   { animation: sprite-bucle var(--dur, .8s) steps(var(--n)) infinite, flotar-gloom 1.6s ease-in-out infinite; }
+
+/* ---------- Bocadillo al acercarse a un NPC ---------- */
+.burbuja {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 8px;
+  transform: translateX(-50%);
+  min-width: 120px;
+  max-width: 220px;
+  padding: 7px 11px;
+  background: #fffdf5;
+  color: #22203a;
+  border: 3px solid #22203a;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+.burbuja::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: #22203a;
+  border-bottom: 0;
+}
+.burbuja.visible { opacity: 1; animation: burbuja-pop .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+
+.indicador {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(10, 16, 50, .85);
+  border: 2px solid var(--oro);
+  font-size: 13px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.indicador kbd { font-size: 11px; margin-right: 4px; }
+.indicador.visible { opacity: 1; transform: translate(-50%, -6px); animation: rebote-suave 1s ease-in-out infinite; }
+
+/* Zona interactiva invisible (puertas) */
+.zona { position: absolute; width: 1px; height: 1px; }
+
+/* ---------- Luces que parpadean (velas, ventanas, farolillos) ---------- */
+.luces { position: absolute; inset: 0; pointer-events: none; z-index: 19; transform: translateX(calc(var(--cam) * -1px)); }
+.luz {
+  position: absolute;
+  width: var(--t, 70px);
+  height: var(--t, 70px);
+  margin: calc(var(--t, 70px) / -2) 0 0 calc(var(--t, 70px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(255, 190, 90, .55)), transparent 70%);
+  mix-blend-mode: screen;
+  animation: vela 1.8s ease-in-out infinite alternate;
+}
+.luz:nth-child(2n) { animation-duration: 1.3s; animation-delay: -.6s; }
+.luz:nth-child(3n) { animation-duration: 2.2s; animation-delay: -1.1s; }
+.luz--fria { --c: rgba(140, 210, 255, .45); animation-name: destello-hielo; }

@@ -1,0 +1,230 @@
+/* =========================================================
+   FROSTBOUND · base.css
+   Variables, reset, escalado del escenario y pantallas
+   ========================================================= */
+:root {
+  --ancho: 960px;
+  --alto: 540px;
+  --escala: 1;           /* la calcula JS según el tamaño de la ventana */
+  --cam: 0;              /* posición de la cámara (parallax)            */
+
+  --hielo-1: #e8f6ff;
+  --hielo-2: #9ed8ff;
+  --hielo-3: #4aa3e8;
+  --noche-1: #0b1030;
+  --noche-2: #18204f;
+  --noche-3: #2c3a7a;
+  --oro: #ffd45c;
+  --oro-osc: #c98a1b;
+  --rojo: #e2364a;
+  --verde: #4ee07a;
+  --magenta: #d65cff;
+
+  --fuente-titulo: 'Cinzel Decorative', serif;
+  --fuente: 'Pixelify Sans', 'Courier New', monospace;
+  --borde-ventana: 3px solid #f4f8ff;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: #05060f;
+  overflow: hidden;
+  font-family: var(--fuente);
+  color: #fff;
+  -webkit-font-smoothing: none;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 .35em;
+  border: 2px solid #cfe6ff;
+  border-bottom-width: 4px;
+  border-radius: 5px;
+  background: #1d2660;
+  font-family: var(--fuente);
+  font-size: .85em;
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* ---------- Escenario centrado y escalado (Flexbox) ---------- */
+.marco {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.escenario {
+  position: relative;
+  flex: none;
+  width: var(--ancho);
+  height: var(--alto);
+  overflow: hidden;
+  transform: scale(var(--escala));
+  background: var(--noche-1);
+  image-rendering: pixelated;           /* pixel art nítido al escalar */
+  box-shadow: 0 0 0 2px #1a2350, 0 30px 80px rgba(0, 0, 0, .7);
+}
+
+/* ---------- Pantallas superpuestas (título, pausa, final...) ---------- */
+.pantalla {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s ease, visibility .5s;
+}
+.pantalla.activa { opacity: 1; visibility: visible; }
+
+.pantalla--titulo { background: transparent; z-index: 40; }
+.pantalla--controles,
+.pantalla--pausa { background: rgba(5, 8, 30, .78); backdrop-filter: blur(2px); }
+.pantalla--derrota { background: radial-gradient(circle at 50% 40%, rgba(40, 70, 140, .55), rgba(2, 4, 16, .95)); }
+.pantalla--final { background: radial-gradient(circle at 50% 30%, rgba(255, 212, 92, .25), rgba(5, 8, 30, .9) 70%); }
+
+/* ---------- Ventanas de estilo JRPG clásico ---------- */
+.ventana {
+  background: linear-gradient(180deg, #3a52c4 0%, #1d2a86 55%, #121a5c 100%);
+  border: var(--borde-ventana);
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #0a0f33, inset 0 0 0 2px rgba(255, 255, 255, .15), 0 12px 30px rgba(0, 0, 0, .5);
+  padding: 18px 26px;
+}
+.ventana--ancha { width: 620px; display: grid; gap: 14px; }
+.ventana__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 26px;
+  text-align: center;
+  color: var(--oro);
+  text-shadow: 2px 2px 0 #5a3200;
+}
+.ventana__nota { font-size: 15px; line-height: 1.4; color: #dfe9ff; }
+
+/* ---------- Menús (Flexbox) ---------- */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 260px;
+}
+.menu__boton {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 6px 14px 6px 34px;
+  font-size: 20px;
+  text-align: left;
+  border-radius: 6px;
+  transition: background-color .2s ease, transform .2s ease, color .2s ease, padding-left .2s ease;
+}
+.menu__boton::before {               /* manita/cursor de selección */
+  content: '▶';
+  position: absolute;
+  left: 10px;
+  color: var(--oro);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity .2s, transform .2s;
+}
+.menu__boton:hover,
+.menu__boton:focus-visible,
+.menu__boton.sel {
+  background: rgba(255, 255, 255, .12);
+  color: var(--oro);
+  padding-left: 40px;
+  outline: none;
+}
+.menu__boton:hover::before,
+.menu__boton:focus-visible::before,
+.menu__boton.sel::before { opacity: 1; transform: translateX(0); animation: cursor-latido .6s ease-in-out infinite alternate; }
+
+/* ---------- Título ---------- */
+.titulo__logo { position: relative; display: grid; justify-items: center; gap: 4px; animation: flotar 4s ease-in-out infinite; }
+.titulo__copo {
+  font-size: 38px;
+  color: var(--hielo-1);
+  text-shadow: 0 0 12px var(--hielo-2), 0 0 30px var(--hielo-3);
+  animation: girar 12s linear infinite;
+}
+.logo {
+  position: relative;
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  font-size: 84px;
+  letter-spacing: 6px;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #d6f0ff 35%, #6fc3ff 60%, #2a6fd1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #0c1a5a) drop-shadow(0 0 18px rgba(120, 200, 255, .7));
+}
+.logo::after {                        /* brillo que recorre las letras */
+  content: attr(data-texto);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .95) 50%, transparent 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brillo-logo 3.5s ease-in-out infinite;
+}
+.titulo__sub {
+  font-size: 20px;
+  letter-spacing: 4px;
+  color: var(--oro);
+  text-shadow: 2px 2px 0 #3b1c00;
+}
+.parpadeo { font-size: 16px; animation: parpadeo 1.2s steps(2, jump-none) infinite; }
+
+/* ---------- Controles (Grid) ---------- */
+.controles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+.controles div { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.controles span { margin-left: 4px; color: #dfe9ff; }
+
+/* ---------- Títulos grandes ---------- */
+.titulo-grande {
+  font-family: var(--fuente-titulo);
+  font-size: 54px;
+  color: var(--oro);
+  text-shadow: 3px 3px 0 #4a2600, 0 0 25px rgba(255, 212, 92, .6);
+  text-align: center;
+  animation: aparecer-arriba 1s ease both;
+}
+.titulo-grande--frio { color: var(--hielo-2); text-shadow: 3px 3px 0 #0c1a5a, 0 0 25px rgba(120, 200, 255, .6); }
+
+.final__texto { max-width: 640px; text-align: center; font-size: 18px; line-height: 1.5; animation: aparecer-arriba 1s .4s ease both; }
+.final__datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center; animation: aparecer-arriba 1s .8s ease both; }
+.final__datos dt { font-size: 13px; color: #b9c9ff; }
+.final__datos dd { font-size: 24px; color: var(--oro); }
+
+/* ---------- Fundido negro para cambios de escena ---------- */
+.fundido {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s ease;
+}
+.fundido.activo { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cielo *, .nieve *, .titulo__logo, .logo::after { animation: none !important; }
+}
