@@ -8,7 +8,7 @@
 /* ---------------------------------------------------------
    OPCIONES (se guardan en el navegador)
    --------------------------------------------------------- */
-const OPC_DEFECTO = { volumen: 7, texto: 0, ayuda: true, facil: false };
+const OPC_DEFECTO = { volumen: 7, texto: 0, ayuda: true, facil: false, retro: false };
 let opciones = { ...OPC_DEFECTO };
 try { opciones = { ...OPC_DEFECTO, ...JSON.parse(localStorage.getItem('frostbound-opciones') || '{}') }; } catch (e) { /* sin guardado */ }
 function guardarOpciones() { try { localStorage.setItem('frostbound-opciones', JSON.stringify(opciones)); } catch (e) {} }
@@ -42,14 +42,31 @@ function desbloquearLogro(id) {
   setTimeout(() => { sonido('logro'); aviso('🏆', 'LOGRO DESBLOQUEADO', LOGROS[id].nombre); }, 400);
 }
 
+/* Aviso lateral. icono: emoji, 'i:<n>' (iconos.png) u 'o:<n>' (objetos.png) */
 function aviso(icono, titulo, texto) {
   const t = document.createElement('div');
   t.className = 'toast';
-  t.innerHTML = `<span class="toast__icono">${icono}</span><div><b></b><span></span></div>`;
-  t.querySelector('b').textContent = titulo;
-  t.querySelector('div span').textContent = texto || '';
-  $('avisos').append(t);
+  const ic = document.createElement('span');
+  ic.className = 'toast__icono';
+  ponerIcono(ic, icono);
+  const caja = document.createElement('div');
+  caja.className = 'toast__texto';
+  const b = document.createElement('b');
+  b.textContent = titulo;
+  const sp = document.createElement('span');
+  sp.textContent = texto || '';
+  caja.append(b, sp);
+  t.append(ic, caja);
+  const lista = $('avisos');
+  if (lista.children.length >= 3) lista.firstChild.remove();
+  lista.append(t);
   setTimeout(() => t.remove(), 4300);
+}
+function ponerIcono(el, icono) {
+  if (typeof icono === 'number') icono = 'i:' + icono;
+  const m = /^([io]):(\d+)$/.exec(icono);
+  if (m) { el.classList.add('pix', m[1] === 'o' ? 'pix--obj' : 'pix--ico'); el.style.setProperty('--i', m[2]); el.textContent = ''; }
+  else el.textContent = icono;
 }
 
 /* ---------------------------------------------------------
@@ -100,6 +117,32 @@ async function modoCine(fn) {
   finally { E.escenario.classList.remove('modo-cine'); }
 }
 
+/* Cinemática del trineo volador: cruza el cielo hacia el palacio */
+async function vueloTrineo() {
+  const v = $('vuelo');
+  E.escenario.classList.add('modo-cine');
+  v.hidden = false;
+  v.classList.remove('activo'); void v.offsetWidth; v.classList.add('activo');
+  sonido('mejora');
+  const chispas = setInterval(() => {
+    const t = v.querySelector('.vuelo__trineo').getBoundingClientRect(), r = E.escenario.getBoundingClientRect();
+    const k = r.width / 960;
+    const c = document.createElement('i');
+    c.className = 'vuelo__chispa';
+    c.style.left = (t.left - r.left) / k + 20 + 'px';
+    c.style.top = (t.top - r.top) / k + 40 + 'px';
+    v.append(c);
+    setTimeout(() => c.remove(), 900);
+  }, 60);
+  await esperar(1200);
+  $('vuelo-texto').textContent = '¡Arriba, trineo! ¡Rumbo al Palacio Cristalino!';
+  await esperar(3200);
+  clearInterval(chispas);
+  $('vuelo-texto').textContent = '';
+  v.hidden = true;
+  E.escenario.classList.remove('modo-cine');
+}
+
 /* Presentación de jefe con franja diagonal */
 async function tarjetaJefe(nombre, titulo) {
   const t = $('tarjeta-jefe');
@@ -133,6 +176,7 @@ function manejarMenus(acc) {
     if (estado.modo !== 'juego' || estado.ocupado || estado.transicion) return false;
     if (acc === 'pausa') { estado.modo = 'pausa'; mostrarPantalla('pantalla-pausa'); return true; }
     if (acc === 'inventario') { abrirInventario(); return true; }
+    if (acc === 'misiones') { abrirInventario('misiones'); pasoTutorial('misiones'); return true; }
     return false;
   }
   if (p.id === 'pantalla-mapa') { manejarMapa(acc); return true; }
@@ -198,8 +242,10 @@ async function nuevaPartida() {
   estado.modo = 'juego';
   mostrarJuego();
   await cambiarEscena('pueblo', 'inicio');
+  revisarMisiones(true);
   await esperar(400);
   await ejecutar(GUION.despertar);
+  revisarMisiones();
 }
 
 async function continuarPartida() {
@@ -208,6 +254,7 @@ async function continuarPartida() {
   estado = Object.assign(estadoInicial(), datos, { modo: 'juego' });
   mostrarPantalla(null);
   mostrarJuego();
+  revisarMisiones(true);
   await cambiarEscena(estado.escena, estado.entrada);
 }
 
@@ -302,7 +349,7 @@ async function manejarMapa(acc) {
     await esperar(700);
     estado.modo = 'juego';
     mostrarPantalla(null);
-    cambiarEscena(z.escena, z.entrada);
+    cambiarEscena(z.escena, z.entrada, { consejo: true });
   }
 }
 
@@ -325,16 +372,21 @@ function objetosInventario() {
   if (f.ventisca) lista.push({ icono: ICONO.espiritu, nombre: 'Magia: Ventisca', desc: 'Tecla 3. Un torbellino de nieve golpea a todos a tu alrededor. Gasta 2 cargas ATB.' });
   if (f.llave && !f.cofreAbierto) lista.push({ icono: ICONO.llave, nombre: 'Llave estrella', desc: 'Te la dio Pip. Seguro que abre algo en la plaza.' });
   if (f.cascabel) lista.push({ icono: ICONO.cascabel, nombre: 'Cascabel de Plata', desc: 'Tu esquiva se recarga mucho más rápido.' });
-  if (f.trineoEncontrado && !f.trineoDevuelto) lista.push({ icono: '🛷', nombre: 'Trineo de Pip', desc: 'Pip lo perdió en la ventisca. Devuélveselo en Villa Acebo.' });
+  if (f.trineoEncontrado && !f.trineoDevuelto) lista.push({ icono: 'trineo', nombre: 'Trineo de Pip', desc: 'Pip lo perdió en la ventisca. Devuélveselo en Villa Jengibre.' });
+  if (f.patines) lista.push({ icono: 'o:6', nombre: 'Patines del trineo', desc: 'Regalo de Lía por encontrar a Copo. Pieza del trineo de Elías.' });
+  if (f.timon) lista.push({ icono: 'o:7', nombre: 'Timón del trineo', desc: 'Lo rescataste del hielo del lago. Pieza del trineo de Elías.' });
+  if (f.cuerda) lista.push({ icono: 'o:8', nombre: 'Cuerda de aurora', desc: 'Tejida por Ember con la llama de los faroles. Hace volar el trineo.' });
+  if (f.copo && !f.copoDevuelto) lista.push({ icono: '🐱', nombre: 'Copo', desc: 'El gato de Lía te sigue a todas partes. Llévalo al Lago helado.' });
+  if (estado.regalos.length) lista.push({ icono: 'o:0', nombre: 'Regalos perdidos', cant: estado.regalos.length, desc: `Has encontrado ${estado.regalos.length} de 12. Mara necesita ${REGALOS_META}.` });
   if (f.premioRegalos) lista.push({ icono: ICONO.corazon, nombre: 'Bufanda de la abuela', desc: 'Tejida por Mara. +30 PV máximos.' });
   if (f.generalLiberado) lista.push({ icono: ICONO.cascanueces, nombre: 'Recuerdo del General', desc: 'Un soldadito que por fin sabe a dónde va: al palacio del Guardián.' });
   return lista;
 }
 
-function abrirInventario() {
+function abrirInventario(pestana = 'objetos') {
   estado.modo = 'menu';
-  invPestana = 'objetos';
-  invSel = 0;
+  invPestana = pestana;
+  invSel = pestana === 'misiones' ? Math.max(1, filasMisiones().findIndex((f) => f.estado === 'actual')) : 0;
   pintarInventario();
   mostrarPantalla('pantalla-inventario');
   sonido('blip');
@@ -351,7 +403,7 @@ function pintarInventario() {
       <dt>PV</dt><dd>${Math.ceil(estado.pv)} / ${estado.pvMax}</dd>
       <dt>Ataque</dt><dd>${Math.round(danoBase())}</dd>
       <dt>Espíritu</dt><dd>${'✨'.repeat(estado.espiritu) || '—'}</dd>
-      <dt>Regalos</dt><dd>${estado.regalos.length} / 10</dd>
+      <dt>Regalos</dt><dd>${estado.regalos.length} / 12</dd>
       <dt>Diario</dt><dd>${estado.diario.length} / 3</dd>
       <dt>Tiempo</dt><dd>${min}:${seg}</dd>
     </dl>`;
@@ -364,13 +416,31 @@ function pintarInventario() {
     objs.forEach((o, i) => {
       const c = document.createElement('div');
       c.className = 'casilla' + (i === invSel ? ' sel' : '');
-      c.innerHTML = typeof o.icono === 'string' ? `<span style="font-size:40px">${o.icono}</span>` : `<i class="icono" style="background-position:${-o.icono * 56}px 0"></i>`;
+      if (typeof o.icono === 'number') c.innerHTML = `<i class="icono" style="background-position:${-o.icono * 56}px 0"></i>`;
+      else if (o.icono.startsWith('o:')) c.innerHTML = `<i class="icono icono--obj" style="background-position:${-o.icono.slice(2) * 56}px 0"></i>`;
+      else if (o.icono === 'trineo') c.innerHTML = '<i class="icono icono--trineo"></i>';
+      else c.innerHTML = `<span style="font-size:40px">${o.icono}</span>`;
       if (o.cant !== undefined) c.innerHTML += `<span class="cantidad">×${o.cant}</span>`;
       c.addEventListener('click', () => { invSel = i; pintarInventario(); });
       lista.append(c);
     });
     const o = objs[invSel];
     desc.innerHTML = `<b>${o.nombre}</b><br>${o.desc}`;
+  } else if (invPestana === 'misiones') {
+    lista.className = 'lista lista--misiones';
+    const filas = filasMisiones();
+    invSel = clamp(invSel, 0, filas.length - 1);
+    if (filas[invSel]?.cabecera) invSel += 1;
+    filas.forEach((fi, i) => {
+      if (fi.cabecera) { const h = document.createElement('h4'); h.className = 'cabecera-lista'; h.textContent = fi.cabecera; lista.append(h); return; }
+      const d = document.createElement('div');
+      d.className = `fila-lista mision mision--${fi.estado}` + (i === invSel ? ' sel' : '');
+      d.innerHTML = `<span class="mision__marca"></span>${fi.titulo}${fi.progreso ? `<em>${fi.progreso}</em>` : ''}`;
+      lista.append(d);
+    });
+    const fi = filas[invSel];
+    desc.innerHTML = fi?.desc || '';
+    lista.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   } else if (invPestana === 'diario') {
     lista.className = 'lista';
     [1, 2, 3].forEach((n, i) => {
@@ -399,9 +469,33 @@ function pintarInventario() {
   }
 }
 
+/* Filas de la pestaña de misiones (las cabeceras no se pueden seleccionar) */
+function filasMisiones() {
+  const f = estado.flags, filas = [];
+  const fila = (m, sec) => {
+    const hecho = m.hecho(f);
+    const actual = !sec && misionActual() === m;
+    const visible = hecho || actual || (sec && m.activa(f));
+    if (!visible) return null;
+    let desc = `<b>${m.titulo}</b><br>${m.desc}`;
+    if (sec) desc = `<b>${m.titulo}</b> <small>· ${PERSONAJES[m.quien].nombre}</small><br>${m.desc}`;
+    if (m.progreso && !hecho) desc += `<br><span class="progreso">Progreso: ${m.progreso()}</span>`;
+    if (hecho && m.pista) desc += `<br><span class="pista">💡 ${m.pista}</span>`;
+    if (m.id === 'm5' && !hecho) desc += '<br><span class="progreso">' + MISIONES.secundarias.map((x) => (x.hecho(f) ? '✔ ' : '✘ ') + x.titulo).join(' · ') + '</span>';
+    return { titulo: m.titulo, estado: hecho ? 'hecha' : actual ? 'actual' : 'activa', desc, progreso: !hecho && m.progreso ? m.progreso() : '' };
+  };
+  filas.push({ cabecera: 'Misión principal' });
+  MISIONES.principal.forEach((m) => { const x = fila(m, false); if (x) filas.push(x); });
+  filas.push({ cabecera: 'Misiones secundarias' });
+  const sec = MISIONES.secundarias.map((m) => fila(m, true)).filter(Boolean);
+  filas.push(...sec);
+  if (sec.length < MISIONES.secundarias.length) filas.push({ titulo: '¿? Habla con la gente del pueblo…', estado: 'oculta', desc: 'Todavía quedan misiones por descubrir. Explora y habla con todo el mundo.' });
+  return filas;
+}
+
 function manejarInventario(acc) {
-  const orden = ['objetos', 'diario', 'logros'];
-  if (acc === 'pausa' || acc === 'inventario') { reanudar(); return; }
+  const orden = ['objetos', 'misiones', 'diario', 'logros'];
+  if (acc === 'pausa' || acc === 'inventario' || acc === 'misiones') { reanudar(); return; }
   if (acc === 'izq' || acc === 'der') {
     if (invPestana === 'objetos' && !(acc === 'der' && invSel % 6 === 5) && !(acc === 'izq' && invSel % 6 === 0)) {
       invSel += acc === 'der' ? 1 : -1;
@@ -413,13 +507,19 @@ function manejarInventario(acc) {
   if (acc === 'arriba' || acc === 'abajo') {
     const salto = invPestana === 'objetos' ? 6 : 1;
     invSel += acc === 'abajo' ? salto : -salto;
+    if (invPestana === 'misiones') {
+      const filas = filasMisiones();
+      invSel = clamp(invSel, 1, filas.length - 1);
+      if (filas[invSel]?.cabecera) invSel += acc === 'abajo' ? 1 : -1;
+      invSel = clamp(invSel, 1, filas.length - 1);
+    }
     pintarInventario(); sonido('letra');
   }
   if (acc === 'usar' && invPestana === 'objetos') {
     const o = objetosInventario()[invSel];
     if (o?.usar?.()) { sonido('cura'); pintarInventario(); }
   }
-  function cambiarPestana(d) { invPestana = orden[(orden.indexOf(invPestana) + d + orden.length) % orden.length]; invSel = 0; }
+  function cambiarPestana(d) { invPestana = orden[(orden.indexOf(invPestana) + d + orden.length) % orden.length]; invSel = invPestana === 'misiones' ? 1 : 0; }
 }
 document.querySelectorAll('.pestana').forEach((p) => p.addEventListener('click', () => { invPestana = p.dataset.pestana; invSel = 0; pintarInventario(); }));
 
@@ -432,6 +532,7 @@ const OPC_FILAS = [
   { id: 'texto', nombre: 'Velocidad del texto', valor: () => ['Normal', 'Rápida', 'Instantánea'][opciones.texto], cambiar: (d) => (opciones.texto = (opciones.texto + d + 3) % 3) },
   { id: 'ayuda', nombre: 'Ayuda de teclas', valor: () => (opciones.ayuda ? 'Sí' : 'No'), cambiar: () => (opciones.ayuda = !opciones.ayuda) },
   { id: 'facil', nombre: 'Modo fácil (exposición)', valor: () => (opciones.facil ? 'Sí' : 'No'), cambiar: () => (opciones.facil = !opciones.facil) },
+  { id: 'retro', nombre: 'Filtro retro (tele antigua)', valor: () => (opciones.retro ? 'Sí' : 'No'), cambiar: () => { opciones.retro = !opciones.retro; aplicarRetro(); } },
   { id: 'volver', nombre: 'Volver' }
 ];
 
@@ -492,10 +593,10 @@ function mostrarFinal() {
   $('dato-espiritu').textContent = `${estado.espiritu}/${ESPIRITU_MAX}`;
   if (estado.final === 'verdadero') {
     $('final-titulo').textContent = '✨ Una silla más en la mesa ✨';
-    $('final-texto').textContent = 'La estrella vuelve a brillar y las islas suben de nuevo. Por primera vez en siglos, el Guardián del Invierno celebra la Nochebuena con Villa Acebo. Noel ha cumplido la promesa de su abuelo.';
+    $('final-texto').textContent = 'La estrella vuelve a brillar y las islas suben de nuevo. Por primera vez en siglos, el Guardián del Invierno celebra la Nochebuena con Villa Jengibre. Noel ha cumplido la promesa de su abuelo.';
   } else {
     $('final-titulo').textContent = 'La estrella vuelve a brillar';
-    $('final-texto').textContent = `Villa Acebo celebra la Nochebuena… pero en lo alto del palacio, una luz azul sigue brillando sola. (Consigue ${ESPIRITU_FINAL} ✨ de Espíritu Navideño para ver el final verdadero.)`;
+    $('final-texto').textContent = `Villa Jengibre celebra la Nochebuena… pero en lo alto del palacio, una luz azul sigue brillando sola. (Consigue ${ESPIRITU_FINAL} ✨ de Espíritu Navideño para ver el final verdadero.)`;
   }
   mostrarPantalla('pantalla-final');
 }
@@ -535,5 +636,7 @@ const pruebaCapa = new Image();
 pruebaCapa.onload = () => { E.capaIluminada.style.backgroundImage = `url(${pruebaCapa.src})`; };
 pruebaCapa.src = 'assets/fondos/capa-islas-iluminadas.png';
 
+function aplicarRetro() { E.escenario.classList.toggle('retro', !!opciones.retro); }
+aplicarRetro();
 irAlTitulo();
 requestAnimationFrame(bucle);

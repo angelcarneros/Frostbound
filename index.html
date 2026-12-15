@@ -4,17 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Frostbound · Un action-RPG navideño</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fuentes.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/cielo.css">
   <link rel="stylesheet" href="css/escena.css">
   <link rel="stylesheet" href="css/efectos.css">
   <link rel="stylesheet" href="css/interfaz.css">
   <link rel="stylesheet" href="css/pantallas.css">
+  <link rel="stylesheet" href="css/ambiente.css">
 </head>
 <body>
+  <!-- Filtros SVG que usa el CSS (distorsión de calor) -->
+  <svg class="filtros-svg" aria-hidden="true">
+    <filter id="calor" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="2" seed="3" result="ruido">
+        <animate attributeName="baseFrequency" dur="3s" values="0.02 0.09;0.02 0.12;0.02 0.09" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="7" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
   <!-- El "escenario" mide 960x540 y se escala con CSS para llenar la ventana -->
   <div class="marco">
     <main class="escenario" id="escenario">
@@ -26,7 +34,7 @@
           <div class="cielo__estrellas cielo__estrellas--a"></div>
           <div class="cielo__estrellas cielo__estrellas--b"></div>
           <div class="cielo__aurora"></div>
-          <div class="cielo__luna"></div>
+          <div class="cielo__luna"><i></i></div>
           <span class="fugaz fugaz--1"></span>
           <span class="fugaz fugaz--2"></span>
           <span class="fugaz fugaz--3"></span>
@@ -36,7 +44,9 @@
         <div class="capa capa--lejana" id="capa-lejana"></div>
         <div class="capa capa--iluminada" id="capa-iluminada"></div>
         <div class="capa capa--nubes" id="capa-nubes"></div>
-        <div class="capa capa--fondo" id="capa-fondo"></div>
+        <div class="capa capa--fondo" id="capa-fondo"><div class="calor"></div><div class="rayos"></div></div>
+        <div class="niebla niebla--1"></div>
+        <div class="niebla niebla--2"></div>
 
         <!-- Suelo jugable: decorado, personajes y efectos -->
         <div class="capa capa--juego" id="capa-juego">
@@ -45,14 +55,21 @@
           <div class="efectos" id="efectos"></div>
         </div>
 
+        <div class="oscuridad" id="oscuridad"></div>
         <div class="luces" id="luces"></div>
+        <div class="ambiente" id="ambiente"></div>
         <div class="nieve" aria-hidden="true">
           <i class="nieve__capa nieve__capa--1"></i>
           <i class="nieve__capa nieve__capa--2"></i>
           <i class="nieve__capa nieve__capa--3"></i>
         </div>
+        <div class="primer-plano" aria-hidden="true"><i class="pp-copos"></i><i class="pp-copos pp-copos--2"></i><i class="pp-carambanos"></i></div>
+        <div class="gradacion"></div>
         <div class="viñeta"></div>
       </section>
+
+      <!-- Viñeta roja cuando queda poca vida -->
+      <div class="peligro" aria-hidden="true"></div>
 
       <!-- ================= HUD ================= -->
       <header class="hud" id="hud">
@@ -68,6 +85,7 @@
               <span class="atb__etq">ATB</span>
             </div>
           </div>
+          <div class="hud__objetivo"><span class="hud__objetivo-etq">OBJETIVO</span><b id="objetivo-texto">Habla con la abuela Mara</b><kbd>M</kbd></div>
         </div>
 
         <div class="hud__jefe" id="hud-jefe" hidden>
@@ -81,15 +99,41 @@
           </div>
           <div class="inventario">
             <span class="objeto" title="Galletas (tecla 2)"><i class="mini-icono" style="--i:0"></i><b id="num-galletas">0</b></span>
-            <span class="objeto" title="Cristales de aurora"><i class="mini-icono" style="--i:6"></i><b id="num-cristales">0</b></span>
-            <span class="objeto" title="Regalos perdidos"><i class="mini-regalo"></i><b id="num-regalos">0</b>/10</span>
+            <span class="objeto objeto--cristal" title="Cristales de aurora"><i class="mini-icono" style="--i:6"></i><b id="num-cristales">0</b><em>¡MEJORA!</em></span>
+            <span class="objeto" title="Regalos perdidos"><i class="mini-obj" style="--i:0"></i><b id="num-regalos">0</b><small>/10</small></span>
           </div>
-        </div>
+          <div class="piezas" id="piezas" hidden title="Piezas del trineo de Elías">
+            <span>TRINEO</span><i class="mini-obj" data-p="patines" style="--i:6"></i><i class="mini-obj" data-p="timon" style="--i:7"></i><i class="mini-obj" data-p="cuerda" style="--i:8"></i>
+          </div>        </div>
       </header>
 
+      <!-- Ayuda de movimiento (abajo a la izquierda) -->
       <div class="ayuda-teclas" id="ayuda-teclas">
-        <span><kbd>WASD</kbd> mover</span><span><kbd>Espacio</kbd> saltar</span><span><kbd>J</kbd> atacar</span>
-        <span><kbd>L</kbd> esquivar</span><span><kbd>1</kbd><kbd>3</kbd> magias</span><span><kbd>2</kbd> galleta</span><span><kbd>E</kbd> interactuar</span><span><kbd>I</kbd> inventario</span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover</span>
+        <span><kbd>Espacio</kbd> saltar</span>
+        <span><kbd>E</kbd> usar</span>
+        <span><kbd>I</kbd> inventario</span>
+        <span><kbd>M</kbd> misiones</span>
+      </div>
+
+      <!-- Barra de acciones (abajo a la derecha) -->
+      <div class="acciones" id="acciones">
+        <div class="accion" data-slot="ataque"><i class="ic ic--baston"></i><kbd>J</kbd><span>Atacar</span></div>
+        <div class="accion" data-slot="estrella"><i class="ic pix pix--ico" style="--i:8"></i><kbd>1</kbd><span>Estrella</span><b class="coste">●</b></div>
+        <div class="accion" data-slot="galleta"><i class="ic pix pix--ico" style="--i:0"></i><kbd>2</kbd><span>Galleta</span><b class="cantidad" id="slot-galletas">0</b></div>
+        <div class="accion" data-slot="ventisca"><i class="ic pix pix--ico" style="--i:9"></i><kbd>3</kbd><span>Ventisca</span><b class="coste">●●</b></div>
+        <div class="accion" data-slot="esquiva"><i class="ic ic--esquiva"></i><kbd>L</kbd><span>Esquivar</span></div>
+      </div>
+
+      <div class="mensaje" id="mensaje" role="status"></div>
+      <div class="tutorial" id="tutorial"></div>
+      <div class="cronometro" id="cronometro"></div>
+
+      <!-- Vuelo del trineo de Elías -->
+      <div class="vuelo" id="vuelo" hidden>
+        <div class="vuelo__palacio"></div>
+        <div class="vuelo__trineo"><i class="vuelo__noel"></i><i class="vuelo__sled"></i></div>
+        <p class="vuelo__texto" id="vuelo-texto"></p>
       </div>
 
       <div class="combo" id="combo"><b id="combo-num">2</b><span>GOLPES</span></div>
@@ -165,6 +209,7 @@
             <div><kbd>2</kbd><span>Comer galleta (+40 PV)</span></div>
             <div><kbd>E</kbd><span>Hablar, abrir, entrar, avanzar</span></div>
             <div><kbd>I</kbd><span>Inventario, diario y logros</span></div>
+            <div><kbd>M</kbd><span>Misiones principal y secundarias</span></div>
             <div><kbd>P</kbd><span>Pausa</span></div>
             <div>🎮<span>Mando: A saltar, X atacar, B esquivar, Y magia</span></div>
           </div>
@@ -220,6 +265,7 @@
         <div class="inventario-v ventana">
           <nav class="pestanas" id="pestanas">
             <button class="pestana" data-pestana="objetos">Objetos</button>
+            <button class="pestana" data-pestana="misiones">Misiones</button>
             <button class="pestana" data-pestana="diario">Diario</button>
             <button class="pestana" data-pestana="logros">Logros</button>
           </nav>
@@ -248,13 +294,14 @@
           <h3>Historia y guion</h3><p>angelcarneros<br>con ayuda de Claude</p>
           <h3>Programación</h3><p>HTML, CSS y JavaScript<br>angelcarneros · asistido por Claude</p>
           <h3>Arte pixel</h3><p>Generado con Gemini<br>a partir de prompts y diseños propios</p>
-          <h3>Reparto</h3><p>Noel · Mara · Bram · Pip<br>El General Cascanueces<br>Elías, el último guardián<br>y el Frost King</p>
+          <h3>Reparto</h3><p>Noel · Mara · Bram · Pip<br>Ember, la farolera · Lía y Copo<br>El General Cascanueces<br>Elías, el último guardián<br>y el Frost King</p>
           <h3>Agradecimientos</h3><p>A quien deja una silla libre en la mesa.</p>
           <h3>Gracias por jugar</h3><p>¡Feliz Navidad! ❄</p>
         </div>
       </section>
 
       <div class="fundido" id="fundido"></div>
+      <p class="consejo" id="consejo"></p>
     </main>
   </div>
 

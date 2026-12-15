@@ -24,7 +24,11 @@ const E = {
   dTexto: $('dialogo-texto'), dOpciones: $('dialogo-opciones'),
   aviso: $('aviso-objeto'), avisoIcono: $('aviso-icono'), avisoTitulo: $('aviso-titulo'), avisoTexto: $('aviso-texto'),
   cartel: $('cartel-zona'), cartelTexto: $('cartel-texto'), cartelGrande: $('cartel-grande'),
-  fundido: $('fundido'), combo: $('combo'), comboNum: $('combo-num')
+  fundido: $('fundido'), combo: $('combo'), comboNum: $('combo-num'),
+  objetivo: $('objetivo-texto'), mensaje: $('mensaje'), oscuridad: $('oscuridad'), ambiente: $('ambiente'),
+  slots: Object.fromEntries([...document.querySelectorAll('.accion')].map((s) => [s.dataset.slot, s])),
+  numGalletasSlot: $('slot-galletas'), piezas: $('piezas'), tutorial: $('tutorial'), consejo: $('consejo'),
+  cronometro: $('cronometro')
 };
 
 /* ---------------------------------------------------------
@@ -83,7 +87,7 @@ const MAPA = {
   KeyA: 'izq', ArrowLeft: 'izq', KeyD: 'der', ArrowRight: 'der',
   Space: 'saltar', KeyK: 'saltar', KeyJ: 'atacar', KeyL: 'esquivar', ShiftLeft: 'esquivar',
   Digit1: 'magia', Numpad1: 'magia', Digit2: 'galleta', Numpad2: 'galleta', Digit3: 'ventisca', Numpad3: 'ventisca',
-  KeyE: 'usar', Enter: 'usar', KeyP: 'pausa', Escape: 'pausa', KeyI: 'inventario', Tab: 'inventario'
+  KeyE: 'usar', Enter: 'usar', KeyP: 'pausa', Escape: 'pausa', KeyI: 'inventario', Tab: 'inventario', KeyM: 'misiones'
 };
 const teclas = new Set();
 const pulsadas = new Set();
@@ -137,6 +141,16 @@ class Ent {
     this.cabeza.style.left = '0';
     this.cuerpo.append(this.aura, this.sprite);
     this.el.append(this.sombra, this.cuerpo, this.cabeza);
+    // Reflejo en el hielo: una copia del sprite volteada (solo en escenas con suelo helado)
+    this.reflejo = null;
+    if (escena.clase.includes('reflejos')) {
+      this.reflejo = document.createElement('div');
+      this.reflejo.className = 'ent__reflejo';
+      const rs = document.createElement('div');
+      rs.className = 'sprite';
+      this.reflejo.append(rs);
+      this.el.insertBefore(this.reflejo, this.cuerpo);
+    }
     E.entidades.append(this.el);
 
     this.anim = null;
@@ -148,17 +162,20 @@ class Ent {
   ponerAnim(nombre, { una = false, dur, forzar = false } = {}) {
     if (this.anim === nombre && !forzar && !una) return;
     this.anim = nombre;
-    const s = this.sprite.style;
-    s.setProperty('--src', `url(${ruta(`assets/sprites/${this.tipo}-${nombre}.png`)})`);
-    s.setProperty('--n', this.def.anims[nombre]);
-    s.setProperty('--w', this.def.w + 'px');
-    s.setProperty('--h', this.def.h + 'px');
-    s.setProperty('--dur', (dur || DURACIONES[nombre] || 0.8) + 's');
-    this.sprite.classList.toggle('una', una);
+    const sprites = this.reflejo ? [this.sprite, this.reflejo.firstChild] : [this.sprite];
+    sprites.forEach((sp) => {
+      const s = sp.style;
+      s.setProperty('--src', `url(${ruta(`assets/sprites/${this.tipo}-${nombre}.png`)})`);
+      s.setProperty('--n', this.def.anims[nombre]);
+      s.setProperty('--w', this.def.w + 'px');
+      s.setProperty('--h', this.def.h + 'px');
+      s.setProperty('--dur', (dur || DURACIONES[nombre] || 0.8) + 's');
+      sp.classList.toggle('una', una);
+      s.animation = 'none';
+      void sp.offsetWidth;                 // reinicia la animación CSS
+      s.animation = '';
+    });
     this.el.classList.toggle(this.claseIdle, nombre === 'idle' && !una);
-    s.animation = 'none';
-    void this.sprite.offsetWidth;          // reinicia la animación CSS
-    s.animation = '';
   }
 
   escalaActual() {
@@ -171,7 +188,7 @@ class Ent {
     const esc = this.escalaActual();
     this.el.style.transform = `translate(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px)`;
     this.el.style.zIndex = Math.round(this.y);
-    const c = this.cuerpo.style;
+    const c = this.el.style;              // las variables las heredan el cuerpo y el reflejo
     c.setProperty('--z', this.z.toFixed(1));
     c.setProperty('--esc', esc.toFixed(3));
     c.setProperty('--dir', this.dir);
@@ -242,17 +259,18 @@ function limpiarEscena() {
 function construirEscena(nombre) {
   limpiarEscena();
   escena = { ...ESCENAS[nombre], id: nombre, oleada: 0, limpia: !!estado.flags['limpia-' + nombre], arena: null };
-  E.mundo.className = 'mundo ' + escena.clase;
+  E.mundo.className = 'mundo ' + escena.clase + (escenaOscura() ? ' oscuro' : '');
   E.capaFondo.style.backgroundImage = escena.fondo ? `url(${escena.fondo})` : 'none';
   E.decorado.style.width = escena.ancho + 'px';
 
-  (escena.islas || []).forEach((isla) => {
+  (escena.islas || []).forEach((isla, i) => {
     const img = document.createElement('img');
     img.className = 'isla';
     img.src = isla.src;
     img.alt = '';
     img.style.left = isla.x + 'px';
     img.style.top = isla.y + 'px';
+    img.style.animationDelay = -i * 2 + 's';
     E.decorado.append(img);
   });
   (escena.puentes || []).forEach((p) => {
@@ -261,6 +279,43 @@ function construirEscena(nombre) {
     Object.assign(d.style, { left: p.x + 'px', top: p.y + 'px', width: p.ancho + 'px' });
     E.decorado.prepend(d);
   });
+  // Puentes que salen hacia el fondo o hacia la cámara (CSS en perspectiva)
+  (escena.ramas || []).forEach((r) => {
+    const d = document.createElement('div');
+    d.className = 'rama rama--' + r.dir;
+    d.style.left = r.x + 'px';
+    d.innerHTML = '<i class="rama__tablas"></i>' + '';
+    E.decorado.append(d);
+    letrero(r.x + (r.dir === 'arriba' ? -78 : 82), r.dir === 'arriba' ? 298 : 346, (r.dir === 'arriba' ? '▲ ' : '▼ ') + r.nombre);
+  });
+  // Partes de las islas que tapan a los personajes (para pasar por detrás del pozo)
+  (escena.oclusores || []).forEach((o) => {
+    const isla = escena.islas[o.isla];
+    const d = document.createElement('div');
+    d.className = 'oclusor';
+    Object.assign(d.style, {
+      left: isla.x + o.x + 'px', top: isla.y + o.y + 'px', width: o.w + 'px', height: o.h + 'px',
+      backgroundImage: `url(${isla.src})`, backgroundPosition: `${-o.x}px ${-o.y}px`,
+      zIndex: o.base, animationDelay: -o.isla * 2 + 's'
+    });
+    E.entidades.append(d);
+  });
+  (escena.futuro || []).forEach(([x, y, texto]) => {
+    const d = document.createElement('div');
+    d.className = 'futuro';
+    d.style.transform = `translate(${x}px, ${y}px)`;
+    d.style.zIndex = y - 1;
+    d.innerHTML = `<b>🚧 FUTURA EXPANSIÓN</b><span>${texto}</span>`;
+    E.entidades.append(d);
+  });
+  (escena.salidas || []).forEach((sal) => {
+    const [x0, x1, y0, y1] = sal.rect;
+    const d = document.createElement('div');
+    d.className = 'flecha-salida flecha-salida--' + sal.dir;
+    d.style.transform = `translate(${(x0 + x1) / 2}px, ${sal.dir === 'abajo' ? y1 + 8 : (y0 + y1) / 2}px)`;
+    d.innerHTML = `<i></i><span>${sal.texto}</span>`;
+    E.entidades.append(d);
+  });
   (escena.luces || []).forEach(([x, y, t, fria]) => {
     const l = document.createElement('i');
     l.className = 'luz' + (fria ? ' luz--fria' : '');
@@ -268,21 +323,97 @@ function construirEscena(nombre) {
     l.style.setProperty('--t', t + 'px');
     E.luces.append(l);
   });
-  (escena.regalos || []).forEach(([id, x, y], i) => {
-    if (!estado.regalos.includes(id)) crearRecogible('regalo', x, y, { id, verde: i % 2 === 1 });
+  (escena.regalos || []).forEach(([id, x, y]) => {
+    if (!estado.regalos.includes(id)) crearRecogible('regalo', x, y, { id, color: [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 6 });
   });
   (escena.cristales || []).forEach(([x, y], i) => {
     const id = `${nombre}-c${i}`;
     if (!estado.flags[id]) crearRecogible('cristal', x, y, { id, valor: 2 });
   });
+  (escena.cofres || []).forEach((c) => crearCofre(c));
+  montarAmbiente();
   MONTAJE[nombre]?.();
+}
+
+/* ¿La escena está a oscuras? (el callejón hasta que Ember recupera la llama) */
+function escenaOscura() {
+  return escena?.id === 'callejon' ? !estado.flags.llamaDevuelta : escena?.clase.includes('cueva');
+}
+
+function letrero(x, y, texto) {
+  const d = document.createElement('div');
+  d.className = 'letrero';
+  d.style.transform = `translate(${x}px, ${y}px)`;
+  d.style.zIndex = y - 2;
+  d.innerHTML = `<span>${texto}</span>`;
+  E.entidades.append(d);
+  return d;
+}
+
+/* Partículas de ambiente según la zona (luciérnagas, polvo de cristal, brasas, copos) */
+function montarAmbiente() {
+  E.ambiente.innerHTML = '';
+  const c = escena.clase;
+  const tipo = c.includes('bosque') ? 'luciernaga' : c.includes('cueva') ? 'polvo' : escena.id === 'taller' ? 'brasa'
+    : c.includes('palacio') ? 'escarcha' : c.includes('callejon') ? 'luciernaga' : null;
+  if (!tipo) return;
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('i');
+    p.className = 'amb amb--' + tipo;
+    p.style.left = rand(0, 960) + 'px';
+    p.style.top = rand(tipo === 'brasa' ? 250 : 60, 500) + 'px';
+    p.style.animationDelay = -rand(0, 8) + 's, ' + -rand(0, 3) + 's';
+    p.style.animationDuration = rand(6, 11) + 's, ' + rand(1.5, 3) + 's';
+    E.ambiente.append(p);
+  }
+}
+
+/* Cofres genéricos: se abren una vez y dan objetos */
+function crearCofre(c) {
+  const cofre = new Ent('cofre', c.x, c.y, { sombra: 60, claseIdle: 'quieto' });
+  otros.push(cofre);
+  if (estado.flags[c.id]) { cofre.ponerAnim('idle', { una: true, dur: 0.01, forzar: true }); return; }
+  cofre.sprite.style.animationPlayState = 'paused';
+  interactivo({
+    x: c.x, y: c.y, ent: cofre, texto: 'Abrir', visible: () => !estado.flags[c.id],
+    accion: async () => {
+      estado.flags[c.id] = true;
+      cofre.sprite.style.animationPlayState = '';
+      cofre.ponerAnim('idle', { una: true, dur: 0.8, forzar: true });
+      sonido('objeto');
+      await esperar(800);
+      if (c.cosas.galletas) { await darObjeto(ICONO.galleta, `¡${c.cosas.galletas} Galletas de jengibre!`, 'Pulsa 2 para comer una.'); darGalletas(c.cosas.galletas); }
+      if (c.cosas.cristales) { await darObjeto(ICONO.cristal, `¡${c.cosas.cristales} Cristales de aurora!`, 'Bram los usa para mejorar tu bastón.'); sumarCristales(c.cosas.cristales); }
+    }
+  });
 }
 
 function crearJugador(entrada) {
   const [x, y] = escena.entradas[entrada] || Object.values(escena.entradas)[0];
   jug = new Ent('noel', x, y, { sombra: 70 });
-  Object.assign(jug, { accion: null, inv: 0, dashCd: 0, fantasmaT: 0, bonus: false });
+  Object.assign(jug, { accion: null, inv: 0, dashCd: 0, fantasmaT: 0, bonus: false, vh: { x: 0, y: 0 }, vahoT: 1 });
   aplicarBaston();
+  // Copo sigue a Noel desde que lo encuentra hasta que vuelve con Lía
+  if (estado.flags.copo && !estado.flags.copoDevuelto && !['trono', 'final', 'epilogo'].includes(escena.id)) {
+    const c = new Ent('copo', x - 50, y + 4, { sombra: 26, esc: escena.escala * 0.9 });
+    c.seguidor = true;
+    otros.push(c);
+  }
+}
+
+function actualizarSeguidores(dt) {
+  otros.forEach((o) => {
+    if (!o.seguidor) return;
+    const tx = jug.x - jug.dir * 46, ty = jug.y + 6;
+    const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy);
+    if (d > 6) {
+      const v = Math.min(d * 4, 320) * dt;
+      o.x += (dx / d) * v; o.y += (dy / d) * v;
+      o.dir = Math.sign(dx) || o.dir;
+    }
+    o.z = Math.max(0, jug.z * 0.6);
+    o.ponerAnim(d > 30 ? 'feliz' : 'idle');
+  });
 }
 
 /* Brillo del bastón según su nivel de mejora */
@@ -337,7 +468,8 @@ function crearRecogible(tipo, x, y, opt = {}) {
   const brillo = document.createElement('i');
   brillo.className = 'brillo-suelo';
   const cosa = document.createElement('div');
-  if (tipo === 'regalo') cosa.className = 'regalo' + (opt.verde ? ' verde' : '');
+  if (tipo === 'regalo') { cosa.className = 'obj-suelo'; cosa.style.setProperty('--i', opt.color || 0); }
+  else if (tipo === 'pieza') { cosa.className = 'obj-suelo obj-suelo--pieza'; cosa.style.setProperty('--i', opt.obj); }
   else if (tipo === 'cristal') cosa.className = 'cristal';
   else { cosa.className = 'icono-suelo'; cosa.style.backgroundPosition = `${-(opt.icono || 0) * 40}px 0`; }
   cosa.style.animationDelay = -rand(0, 1.6) + 's';
@@ -361,22 +493,62 @@ const MONTAJE = {
       accion: () => GUION.pip()
     });
 
-    const cofre = new Ent('cofre', 2585, 318, { sombra: 60, claseIdle: 'quieto' });
+    // El cofre de la llave estrella está escondido detrás del árbol, junto al pozo
+    const cofre = new Ent('cofre', 2838, 254, { sombra: 60, claseIdle: 'quieto' });
     if (estado.flags.cofreAbierto) cofre.ponerAnim('idle', { una: true, dur: 0.01, forzar: true });
     else cofre.sprite.style.animationPlayState = 'paused';
     otros.push(cofre);
     interactivo({
-      x: 2585, y: 318, ent: cofre, texto: 'Abrir', visible: () => !estado.flags.cofreAbierto,
+      x: 2838, y: 254, ent: cofre, texto: 'Abrir', dy: 30, visible: () => !estado.flags.cofreAbierto,
       accion: () => { cofre.sprite.style.animationPlayState = ''; return GUION.cofre(cofre); }
     });
 
     interactivo({
       x: 3245, y: 312, texto: 'Viajar', altura: 110,
       accion: async () => {
-        if (!estado.zonas.bosque) { await di('noel', 0, 'Antes de irme debería hablar con la abuela. Su panadería es la primera casa.'); return; }
+        if (!estado.flags.maraHablado) { await di('noel', 0, 'Antes de irme debería hablar con la abuela. Su panadería es la primera casa.'); return; }
+        if (!estado.flags.tutorial) { await di('noel', 2, 'Antes de salir ahí fuera debería practicar con el bastón. El Campo de entrenamiento está al fondo del primer puente.'); return; }
         abrirMapa();
       }
     });
+  },
+
+  entrenamiento() {
+    [[330, 470], [560, 432], [760, 486]].forEach(([x, y]) => crearManiqui(x, y));
+    const t = letrero(140, 498, '📋 Tablón de la guardia');
+    t.classList.add('letrero--tablon');
+    interactivo({ x: 140, y: 498, texto: 'Leer', altura: 70, radio: 60, accion: () => GUION.tablon() });
+  },
+
+  callejon() {
+    const ember = new Ent('ember', 760, 452, { dir: -1, sombra: 46 });
+    otros.push(ember);
+    interactivo({
+      x: 760, y: 452, ent: ember, radio: 80, texto: 'Hablar',
+      burbuja: estado.flags.llamaDevuelta ? '¡Mira qué bonito brilla!' : '¡Ten cuidado, está muy oscuro!',
+      accion: () => GUION.ember(ember)
+    });
+    // Copo se esconde detrás de un barril
+    if (!estado.flags.copo) {
+      const copo = new Ent('copo', 262, 414, { dir: 1, sombra: 26, esc: 0.9 });
+      copo.el.classList.add('escondido');
+      otros.push(copo);
+      interactivo({ x: 262, y: 414, ent: copo, radio: 60, texto: 'Mirar', visible: () => !estado.flags.copo, accion: () => GUION.copo(copo) });
+    }
+  },
+
+  lago() {
+    const lia = new Ent('lia', 200, 462, { dir: 1, sombra: 36 });
+    otros.push(lia);
+    interactivo({
+      x: 200, y: 462, ent: lia, radio: 70, texto: 'Hablar',
+      burbuja: estado.flags.copoDevuelto ? '¡Copo y yo te queremos!' : estado.flags.copo ? '¡¡COPO!!' : 'Copo… ¿dónde estás?…',
+      accion: () => GUION.lia(lia)
+    });
+    if (estado.flags.copoDevuelto) otros.push(new Ent('copo', 236, 468, { dir: -1, sombra: 26, esc: 0.9 }));
+    if (estado.flags.trineoDevuelto && !estado.flags.timon) crearRecogible('pieza', 655, 352, { obj: OBJ.timon });
+    letrero(330, 424, '⛸ Desafío del lago');
+    interactivo({ x: 330, y: 424, texto: 'Desafío', altura: 70, radio: 60, visible: () => !desafio, accion: () => GUION.desafio() });
   },
 
   casa() {
@@ -454,8 +626,13 @@ const MONTAJE = {
 };
 
 function montarSala() {
+  // La puerta del fondo a la derecha brilla cuando la sala está despejada
+  const p = document.createElement('div');
+  p.className = 'puerta-brillo' + (escena.limpia ? ' activa' : '');
+  E.decorado.append(p);
+  escena.puerta = p;
   interactivo({
-    x: 880, y: 445, texto: 'Avanzar', altura: 150, radio: 80,
+    x: 860, y: 430, texto: 'Avanzar', altura: 205, radio: 110, dy: 90,
     visible: () => escena.limpia,
     accion: () => cambiarEscena(escena.siguiente, 'inicio')
   });
@@ -468,11 +645,24 @@ function crearJefe(tipo, x, y) {
   enemigos.push(jefe);
 }
 
-async function cambiarEscena(nombre, entrada) {
+/* Transición de iris: un círculo se cierra sobre Noel y se abre en la escena nueva */
+function centrarIris() {
+  const x = jug ? jug.x - cam : 480, y = jug ? jug.y - jug.z - 40 : 300;
+  E.fundido.style.setProperty('--ix', x.toFixed(0) + 'px');
+  E.fundido.style.setProperty('--iy', y.toFixed(0) + 'px');
+}
+async function cambiarEscena(nombre, entrada, { paso = null, consejo = false } = {}) {
   if (estado.transicion) return;
   estado.transicion = true;
-  E.fundido.classList.add('activo');
-  await esperar(460);
+  centrarIris();
+  E.fundido.className = 'fundido activo' + (paso ? ' paso-' + paso : '');
+  await esperar(520);
+  if (consejo) {
+    E.consejo.innerHTML = `<b>CONSEJO</b>${CONSEJOS[Math.floor(Math.random() * CONSEJOS.length)]}`;
+    E.consejo.classList.add('visible');
+    await esperar(1700);
+    E.consejo.classList.remove('visible');
+  }
   construirEscena(nombre);
   estado.escena = nombre;
   estado.entrada = entrada;
@@ -481,6 +671,7 @@ async function cambiarEscena(nombre, entrada) {
   renderTodo();
   if (!['final', 'epilogo'].includes(nombre)) guardarPartida();
   await esperar(60);
+  centrarIris();
   E.fundido.classList.remove('activo');
   if (escena.nombre) mostrarCartel(escena.nombre);
   await esperar(300);
@@ -489,6 +680,18 @@ async function cambiarEscena(nombre, entrada) {
 }
 
 const alEntrar = {
+  entrenamiento: async () => {
+    if (estado.flags.tutorial) return;
+    if (!estado.flags.vistoEntrenamiento) { estado.flags.vistoEntrenamiento = true; await ejecutar(GUION.llegadaEntrenamiento); }
+    pintarTutorial();
+  },
+  async callejon() {
+    if (estado.flags.llamaDevuelta) return;
+    if (!escena.limpia) {
+      if (!estado.flags.emberHablado) await ejecutar(GUION.llegadaCallejon);
+      empezarSala(null);
+    }
+  },
   bosque: () => { if (!estado.flags.vistoBosque) { estado.flags.vistoBosque = true; ejecutar(GUION.llegadaBosque); } },
   mina1() {
     estado.zonas.minas = true;
@@ -566,6 +769,14 @@ function crearEnemigo(tipo, x, y) {
   Object.assign(e, { pv: d.pv * (opciones.facil ? 0.8 : 1), pvMax: d.pv * (opciones.facil ? 0.8 : 1), modo: 'mover', t: 0, cd: rand(0.6, 1.4), aturdido: 0, radio: tipo === 'lobo' ? 30 : 18, fase: 0 });
   enemigos.push(e);
   return e;
+}
+
+/* Maniquí de entrenamiento: recibe golpes, se tambalea y nunca se rompe */
+function crearManiqui(x, y) {
+  const m = new Ent('maniqui', x, y, { dir: -1, sombra: 60, claseIdle: 'quieto' });
+  Object.assign(m, { pv: 1, pvMax: 1, modo: 'maniqui', maniqui: true, radio: 22, aturdido: 0, vx: 0 });
+  enemigos.push(m);
+  return m;
 }
 
 /* ---------------------------------------------------------
@@ -666,8 +877,13 @@ E.dialogo.addEventListener('click', () => { if (oyenteDialogo && !E.dialogo.clas
 function darObjeto(icono, titulo, texto) {
   return new Promise((resolver) => {
     sonido('objeto');
-    if (typeof icono === 'string') { E.avisoIcono.textContent = icono; E.avisoIcono.classList.add('emoji'); }
-    else { E.avisoIcono.textContent = ''; E.avisoIcono.classList.remove('emoji'); E.avisoIcono.style.backgroundPosition = `${-icono * 96}px 0`; }
+    const ic = E.avisoIcono;
+    ic.classList.remove('emoji', 'obj', 'trineo');
+    ic.textContent = '';
+    if (typeof icono === 'string' && icono.startsWith('o:')) { ic.classList.add('obj'); ic.style.backgroundPosition = `${-icono.slice(2) * 96}px 0`; }
+    else if (icono === 'trineo') ic.classList.add('trineo');
+    else if (typeof icono === 'string') { ic.textContent = icono; ic.classList.add('emoji'); }
+    else ic.style.backgroundPosition = `${-icono * 96}px 0`;
     E.avisoTitulo.textContent = titulo;
     E.avisoTexto.textContent = texto ? ' ' + texto : '';
     E.aviso.hidden = false;
@@ -794,7 +1010,8 @@ function actualizarJugador(dt) {
   j.dashCd = Math.max(0, j.dashCd - dt);
   j.el.classList.toggle('invulnerable', j.inv > 0 && j.accion?.tipo !== 'dash');
 
-  estado.atb = Math.min(3, estado.atb + dt * 0.1 * (estado.mejora === 'atb' ? 1.4 : 1) * (opciones.facil ? 1.3 : 1));
+  const extraAtb = escena.id === 'entrenamiento' ? 5 : 1;            // en el entrenamiento la magia se recarga enseguida
+  estado.atb = Math.min(3, estado.atb + dt * 0.1 * extraAtb * (estado.mejora === 'atb' ? 1.4 : 1) * (opciones.facil ? 1.3 : 1));
   j.el.classList.toggle('atb-lleno', estado.atb >= 3);
 
   const a = j.accion;
@@ -808,6 +1025,7 @@ function actualizarJugador(dt) {
     j.dashCd = estado.flags.cascabel ? 0.45 : 0.8;
     j.ponerAnim('dash', { una: true, forzar: true });
     sonido('aire');
+    pasoTutorial('esquiva');
   } else if (pulsadas.has('atacar')) {
     if (j.z > 0 && (!a || a.tipo === 'salto')) {
       j.accion = { tipo: 'aereo', t: 0, dur: 0.36, golpeo: false };
@@ -823,14 +1041,14 @@ function actualizarJugador(dt) {
       estado.atb -= 1;
       j.accion = { tipo: 'magia', t: 0, dur: 0.55, lanzada: false };
       j.ponerAnim('magia', { una: true, forzar: true });
-    } else numero('¡Sin ATB!', j.x, alturaCabeza(j));
+    } else mensaje('¡Sin ATB! La barra se carga sola y al golpear.', 'atb');
   } else if (pulsadas.has('ventisca') && libre && j.z === 0) {
-    if (!estado.flags.ventisca) numero('Aún no conoces esta magia', j.x, alturaCabeza(j));
+    if (!estado.flags.ventisca) mensaje('Aún no conoces la Ventisca.', 'bloqueo');
     else if (estado.atb >= 2) {
       estado.atb -= 2;
       j.accion = { tipo: 'ventisca', t: 0, dur: 0.6, lanzada: false };
       j.ponerAnim('magia', { una: true, forzar: true, dur: 0.6 });
-    } else numero('¡Necesitas 2 ATB!', j.x, alturaCabeza(j));
+    } else mensaje('La Ventisca necesita 2 cargas de ATB.', 'atb');
   } else if (pulsadas.has('saltar') && j.z === 0 && !a) {
     j.vz = SALTO;
     j.accion = { tipo: 'salto', t: 0, dur: 99 };
@@ -843,12 +1061,19 @@ function actualizarJugador(dt) {
   const acc = j.accion;
   const frena = acc && ['ataque', 'magia', 'ventisca', 'herido'].includes(acc.tipo);
   if (acc?.tipo === 'dash') {
-    j.x += j.dir * 580 * dt;
+    moverConSuelo(j, j.dir * 580 * dt, 0);
     j.fantasmaT -= dt;
     if (j.fantasmaT <= 0) { j.fantasmaT = 0.045; fantasma(j); }
+  } else if (!frena && enHielo(j.x, j.y)) {
+    // Sobre el hielo: inercia (aceleras y resbalas)
+    j.vh.x = clamp(j.vh.x + mx * 520 * dt, -300, 300) * Math.pow(0.55, dt);
+    j.vh.y = clamp(j.vh.y + my * 300 * dt, -170, 170) * Math.pow(0.55, dt);
+    moverConSuelo(j, j.vh.x * dt, j.vh.y * dt);
+    if (mx) j.dir = mx;
+    if (Math.abs(j.vh.x) + Math.abs(j.vh.y) > 120 && Math.random() < 0.3) fx('chispa-hielo', j.x + rand(-10, 10), j.y, 500);
   } else if (!frena) {
-    j.x += mx * VEL_X * dt;
-    j.y += my * VEL_Y * dt;
+    j.vh.x = mx * VEL_X; j.vh.y = my * VEL_Y;
+    moverConSuelo(j, mx * VEL_X * dt, my * VEL_Y * dt);
     if (mx) j.dir = mx;
   }
 
@@ -879,9 +1104,27 @@ function actualizarJugador(dt) {
   // --- Límites del suelo, del mundo y de la zona de combate ---
   const [x0, x1] = escena.arena ? [escena.arena.x0 + 30, escena.arena.x1 - 30] : [40, escena.ancho - 40];
   j.x = clamp(j.x, x0, x1);
-  j.y = clamp(j.y, escena.suelo[0], escena.suelo[1]);
+  if (!escena.pisable) j.y = clamp(j.y, escena.suelo[0], escena.suelo[1]);
 
   if (!j.accion) j.ponerAnim(mx || my ? 'correr' : 'idle');
+}
+
+/* ---------------------------------------------------------
+   SUELO POR ZONAS: rectángulos pisables, obstáculos y hielo
+   --------------------------------------------------------- */
+const dentro = (x, y, [x0, x1, y0, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+function sePuedePisar(x, y) {
+  if (escena.obstaculos?.some((r) => dentro(x, y, r))) return false;
+  if (!escena.pisable) return y >= escena.suelo[0] && y <= escena.suelo[1];
+  return escena.pisable.some((r) => dentro(x, y, r));
+}
+function enHielo(x, y) { return !!escena.hielo?.some((r) => dentro(x, y, r)); }
+/* Mueve primero en x y luego en y: si un eje se sale del suelo, ese eje no se mueve (así se "resbala" por los bordes) */
+function moverConSuelo(ent, dx, dy) {
+  if (sePuedePisar(ent.x + dx, ent.y)) ent.x += dx;
+  else if (ent.vh) ent.vh.x = 0;
+  if (sePuedePisar(ent.x, ent.y + dy)) ent.y += dy;
+  else if (ent.vh) ent.vh.y = 0;
 }
 
 function fantasma(ent) {
@@ -896,8 +1139,8 @@ function fantasma(ent) {
 }
 
 function comerGalleta() {
-  if (estado.galletas <= 0) { numero('Sin galletas', jug.x, alturaCabeza(jug)); return; }
-  if (estado.pv >= estado.pvMax) { numero('PV al máximo', jug.x, alturaCabeza(jug)); return; }
+  if (estado.galletas <= 0) { mensaje('No te quedan galletas. Mara siempre tiene alguna…', 'galleta'); return; }
+  if (estado.pv >= estado.pvMax) { mensaje('Tienes la vida al máximo.', 'galleta'); return; }
   estado.galletas -= 1;
   curar(40);
 }
@@ -943,7 +1186,11 @@ function golpeJugador(n) {
     estado.atb = Math.min(3, estado.atb + 0.15);
     estado.congelar = n === 2 ? 0.13 : 0.08;
     temblor(n === 2 ? false : 'leve');
+    if (n === 2 || aereo) zoomGolpe();
     sumarCombo();
+    pasoTutorial('golpe');
+    if (n === 2) pasoTutorial('combo');
+    if (aereo) pasoTutorial('aereo');
   } else sonido('aire');
 }
 
@@ -956,6 +1203,7 @@ function lanzarEstrella() {
   };
   p.el = fx('proyectil estrella-magica', 0, 0, 0);
   proyectiles.push(p);
+  pasoTutorial('estrella');
 }
 
 function lanzarVentisca() {
@@ -1024,6 +1272,7 @@ function sumarCombo() {
     E.combo.classList.remove('pop'); void E.combo.offsetWidth; E.combo.classList.add('pop');
   }
   if (combo >= 10) desbloquearLogro('combo10');
+  if (combo >= 3) pasoTutorial('combo');
 }
 function romperCombo() { combo = 0; E.combo.classList.remove('visible'); }
 
@@ -1031,6 +1280,19 @@ function romperCombo() { combo = 0; E.combo.classList.remove('visible'); }
    ENEMIGOS
    --------------------------------------------------------- */
 function danarEnemigo(e, dano, dir, critico = false, lanza = false) {
+  if (e.maniqui) {                       // los maniquíes solo se tambalean
+    numero(dano + (critico ? '!' : ''), e.x, alturaCabeza(e), critico ? 'num--critico' : 'num--golpe');
+    const cy = e.y - e.def.h * e.escalaActual() * 0.5;
+    fx('chispazo' + (critico ? ' chispazo--critico' : ''), e.x - dir * 10, cy, 300);
+    fx('impacto-anillo', e.x - dir * 10, cy, 350);
+    for (let i = 0; i < 5; i++) fx('paja', e.x, cy, 700, { '--x': (dir * rand(20, 80)) + 'px', '--y': rand(-60, 10) + 'px', '--r': rand(0, 360) + 'deg' });
+    e.el.style.setProperty('--lado', dir);
+    e.clase('tambalea', 700);
+    e.clase('impacto', 260);
+    sonido(critico ? 'critico' : 'golpe');
+    if (critico) marcoImpacto();
+    return;
+  }
   e.pv -= dano;
   numero(dano + (critico ? '!' : ''), e.x, alturaCabeza(e), critico ? 'num--critico' : 'num--golpe');
   const cy = e.y - e.z - e.def.h * e.escalaActual() * 0.45;
@@ -1040,6 +1302,7 @@ function danarEnemigo(e, dano, dir, critico = false, lanza = false) {
     fx('esquirla-golpe', e.x - dir * 10, cy, 450, { '--x': (dir * rand(20, 70)) + 'px', '--y': rand(-50, 30) + 'px', '--r': rand(0, 360) + 'deg' });
   }
   e.clase('impacto', 260);
+  if (critico || e.esJefe) marcoImpacto(e.esJefe && !critico);
   mostrarVidaEnemigo(e);
   sonido(critico ? 'critico' : lanza ? 'golpe3' : 'golpe');
   if (!e.esJefe) {
@@ -1091,7 +1354,7 @@ function morirEnemigo(e) {
 }
 
 function actualizarEnemigo(e, dt) {
-  if (e.pv <= 0 || e.esJefe) return;
+  if (e.pv <= 0 || e.esJefe || e.maniqui) return;
   e.cd -= dt;
   const j = jug;
   const sc = escena.escala;
@@ -1368,7 +1631,6 @@ function jefeDerrotado() {
       estado.flags.generalLiberado = true;
       estado.completas.minas = true;
       desbloquearLogro('cascanueces');
-      desbloquearZona('palacio');
       guardarPartida();
       abrirMapa();
     } else {
@@ -1392,7 +1654,8 @@ function actualizarProyectiles(dt) {
       if (p.estelaT <= 0) { p.estelaT = 0.03; fx('estela', p.x, p.y - p.z, 400); }
       const e = enemigos.find((e) => e.pv > 0 && Math.abs(e.x - p.x) < 30 + e.radio && Math.abs(e.y - p.y) < 30 + (e.esJefe ? 20 : 0));
       if (e) {
-        danarEnemigo(e, p.dano, Math.sign(p.vx));
+        const luz = e.tipo === 'gloomling' ? 2 : 1;     // la luz de la estrella quema a los Gloomlings
+        danarEnemigo(e, p.dano * luz, Math.sign(p.vx), luz > 1);
         for (let i = 0; i < 6; i++) fx('particula', p.x + rand(-20, 20), p.y - p.z + rand(-20, 20), 1000, { '--x': rand(-30, 30) + 'px', color: '#ffe9a0' }).textContent = '★';
         vivo = false;
       }
@@ -1430,22 +1693,32 @@ function recoger(r) {
   r.el.classList.add('recogido');
   setTimeout(() => r.el.remove(), 500);
   if (r.tipo === 'cristal') {
-    estado.cristales += r.valor;
     if (r.id) estado.flags[r.id] = true;
     sonido('cristal');
     numero('+' + r.valor, r.x, r.y - 40, 'num--cristal');
+    sumarCristales(r.valor);
   } else if (r.tipo === 'regalo') {
     estado.regalos.push(r.id);
     sonido('regalo');
-    aviso('🎁', `Regalo perdido ${estado.regalos.length}/10`, estado.regalos.length >= 10 ? '¡Todos! Llévaselos a Mara.' : 'Mara te lo agradecerá.');
-    if (estado.regalos.length >= 10) desbloquearLogro('regalos');
+    const g = new Ent('regalo', r.x, r.y, { sombra: 1, claseIdle: 'quieto', anim: 'abrir' });
+    g.ponerAnim('abrir', { una: true, forzar: true });
+    g.el.classList.add('regalo-abre');
+    setTimeout(() => g.destruir(), 1300);
+    const n = estado.regalos.length;
+    aviso('o:' + (r.color || 0), `Regalo perdido ${n}/${REGALOS_META}`, n >= REGALOS_META ? '¡Suficientes! Llévaselos a Mara.' : 'Mara te lo agradecerá.');
+    if (n >= 12) desbloquearLogro('regalos');
+  } else if (r.tipo === 'pieza') {
+    sonido('objeto');
+    estado.flags.timon = true;
+    ejecutar(GUION.timon);
   } else if (r.tipo === 'pagina' && r.pagina) {
     sumarDiario(r.pagina);
     ejecutar(GUION['diario' + r.pagina]);
   } else if (r.tipo === 'trineo') {
     ejecutar(GUION.trineo);
-  } else if (r.tipo === 'pagina') {
+  } else if (r.tipo === 'pagina' || r.tipo === 'copo') {
     sonido('cristal');
+    if (r.tipo === 'copo') fx('anillo-cura', r.x, r.y, 600, { borderColor: '#9ee6ff' });
   }
 }
 
@@ -1502,11 +1775,204 @@ function comprobarSala() {
     } else {
       escena.limpia = true;
       estado.flags['limpia-' + escena.id] = true;
-      mostrarCartel('¡Sala despejada!');
+      mostrarCartel(escena.id === 'callejon' ? '¡Callejón despejado!' : '¡Sala despejada!');
+      escena.puerta?.classList.add('activa');
       guardarPartida();
+      if (escena.id === 'callejon') setTimeout(() => ejecutar(GUION.llamaRecuperada), 900);
     }
   }
   if (vivos > 0) escena.lanzada = true;
+}
+
+/* ---------------------------------------------------------
+   SALIDAS: caminos hacia el fondo, hacia la cámara y bordes
+   --------------------------------------------------------- */
+function comprobarSalidas() {
+  if (estado.ocupado || estado.transicion) return;
+  // Ramas del pueblo: al llegar al final del puente se cambia de zona
+  for (const r of escena.ramas || []) {
+    if (Math.abs(jug.x - r.x) > 30) continue;
+    if (r.dir === 'arriba' && jug.y <= 257 && teclas.has('arriba')) return irA(r.destino, 'abajo', 'arriba');
+    if (r.dir === 'abajo' && jug.y >= 370 && teclas.has('abajo')) return irA(r.destino, 'escalera', 'abajo');
+  }
+  for (const sal of escena.salidas || []) {
+    const [x0, x1, y0, y1] = sal.rect;
+    const tecla = { abajo: 'abajo', arriba: 'arriba', der: 'der', izq: 'izq' }[sal.dir];
+    if (jug.x >= x0 && jug.x <= x1 && jug.y >= y0 - 2 && jug.y <= y1 + 2 && teclas.has(tecla)) return irA(sal.destino, sal.entrada, sal.dir);
+  }
+}
+function irA(destino, entrada, dir) {
+  if (destino === 'pueblo' && dir !== 'der') dir = 'abajo';
+  cambiarEscena(destino, entrada, { paso: dir });
+}
+
+/* ---------------------------------------------------------
+   MENSAJES, CRISTALES Y AVISO DE MEJORA
+   --------------------------------------------------------- */
+let mensajeT = null, mensajeUltimo = '';
+function mensaje(texto, tipo = '') {
+  const m = E.mensaje;
+  if (mensajeUltimo === texto && m.classList.contains('visible')) { clearTimeout(mensajeT); }
+  else {
+    m.className = 'mensaje';
+    m.innerHTML = `<span class="mensaje__icono mensaje__icono--${tipo}"></span><span></span>`;
+    m.lastChild.textContent = texto;
+    void m.offsetWidth;
+    m.classList.add('visible');
+    sonido('blip');
+  }
+  mensajeUltimo = texto;
+  mensajeT = setTimeout(() => { m.classList.remove('visible'); mensajeUltimo = ''; }, 2600);
+}
+
+function sumarCristales(n) {
+  const antes = estado.cristales;
+  estado.cristales += n;
+  const sig = BASTON[estado.baston + 1];
+  if (sig && estado.flags.bramHablado && antes < sig.coste && estado.cristales >= sig.coste) {
+    setTimeout(() => {
+      cartelGrande('¡PUEDES MEJORAR EL BASTÓN!', `Tienes ${estado.cristales} cristales · Ve al taller de Bram`, 'mejorable');
+      sonido('espiritu');
+    }, 500);
+  }
+}
+function puedeMejorar() {
+  const sig = BASTON[estado.baston + 1];
+  return !!(sig && estado.flags.bramHablado && estado.cristales >= sig.coste);
+}
+
+/* ---------------------------------------------------------
+   TUTORIAL DEL CAMPO DE ENTRENAMIENTO
+   --------------------------------------------------------- */
+function pintarTutorial(ok = false) {
+  const t = E.tutorial;
+  const i = estado.flags.tutPaso || 0;
+  if (estado.flags.tutorial || escena?.id !== 'entrenamiento' || i >= TUTORIAL.length) { t.classList.remove('visible'); return; }
+  const p = TUTORIAL[i];
+  t.innerHTML = `<b class="tutorial__titulo">ENTRENAMIENTO ${i + 1}/${TUTORIAL.length}</b>
+    <p>${p.texto}</p><div class="tutorial__teclas">${p.teclas.map((k) => `<kbd>${k}</kbd>`).join('<span>+</span>')}</div>
+    <div class="tutorial__puntos">${TUTORIAL.map((_, k) => `<i class="${k < i ? 'hecho' : k === i ? 'actual' : ''}"></i>`).join('')}</div>`;
+  t.classList.add('visible');
+  if (ok) { t.classList.remove('ok'); void t.offsetWidth; t.classList.add('ok'); }
+}
+function pasoTutorial(id) {
+  if (estado.flags.tutorial || escena?.id !== 'entrenamiento') return;
+  const i = estado.flags.tutPaso || 0;
+  if (TUTORIAL[i]?.id !== id) return;
+  estado.flags.tutPaso = i + 1;
+  sonido('logro');
+  numero('✔ ¡Bien!', jug.x, alturaCabeza(jug) - 20, 'num--cura');
+  if (i + 1 >= TUTORIAL.length) { E.tutorial.classList.remove('visible'); setTimeout(() => ejecutar(GUION.finTutorial), 700); }
+  else setTimeout(() => pintarTutorial(true), 400);
+}
+
+/* ---------------------------------------------------------
+   DESAFÍO DEL LAGO: recoger copos de cristal patinando
+   --------------------------------------------------------- */
+let desafio = null;
+function empezarDesafio() {
+  const puntos = [[420, 350], [520, 340], [620, 352], [670, 380], [600, 400], [480, 396], [400, 384], [560, 372]];
+  desafio = { t: 30, total: puntos.length, cogidos: 0, items: [] };
+  puntos.forEach(([x, y]) => desafio.items.push(crearRecogible('copo', x, y, { icono: 0 })));
+  desafio.items.forEach((r) => { r.el.lastChild.className = 'copo-cristal'; });
+  E.cronometro.classList.add('visible');
+  mostrarCartel('¡Recoge los copos de cristal!');
+}
+function actualizarDesafio(dt) {
+  if (!desafio) return;
+  desafio.t -= dt;
+  desafio.cogidos = desafio.total - recogibles.filter((r) => r.tipo === 'copo').length;
+  E.cronometro.innerHTML = `⛸ <b>${desafio.cogidos}/${desafio.total}</b> · ${Math.max(0, desafio.t).toFixed(1)} s`;
+  E.cronometro.classList.toggle('prisa', desafio.t < 8);
+  if (desafio.cogidos >= desafio.total || desafio.t <= 0 || escena.id !== 'lago') {
+    const gana = desafio.cogidos >= desafio.total;
+    recogibles.filter((r) => r.tipo === 'copo').forEach((r) => r.el.remove());
+    recogibles = recogibles.filter((r) => r.tipo !== 'copo');
+    E.cronometro.classList.remove('visible');
+    desafio = null;
+    if (escena.id === 'lago') ejecutar(() => GUION.finDesafio(gana));
+  }
+}
+
+/* ---------------------------------------------------------
+   MISIONES: avisa al completar o recibir una misión
+   --------------------------------------------------------- */
+function misionActual() {
+  const f = estado.flags;
+  return MISIONES.principal.find((m) => !m.hecho(f)) || null;
+}
+function secundariasPendientes() {
+  const f = estado.flags;
+  return MISIONES.secundarias.filter((m) => !m.hecho(f));
+}
+function revisarMisiones(silencio = false) {
+  const f = estado.flags;
+  const vistas = f.misionesVistas || (f.misionesVistas = {});
+  [...MISIONES.principal, ...MISIONES.secundarias].forEach((m) => {
+    const sec = !!m.quien;
+    const estadoM = m.hecho(f) ? 'hecha' : (sec ? m.activa(f) : misionActual() === m) ? 'activa' : null;
+    if (!estadoM || vistas[m.id] === estadoM) return;
+    vistas[m.id] = estadoM;
+    if (silencio) return;
+    if (estadoM === 'hecha') { aviso('✔', sec ? 'MISIÓN SECUNDARIA COMPLETADA' : 'MISIÓN COMPLETADA', m.titulo); sonido('logro'); }
+    else if (sec) aviso('📜', 'NUEVA MISIÓN SECUNDARIA', m.titulo);
+    else if (m.id !== 'm1') aviso('➤', 'NUEVO OBJETIVO', m.titulo);
+  });
+  const act = misionActual();
+  let texto = act ? act.titulo : '¡Feliz Nochebuena!';
+  if (act?.id === 'm5') texto += ` · secundarias ${MISIONES.secundarias.length - secundariasPendientes().length}/${MISIONES.secundarias.length}`;
+  if (E.objetivo.textContent !== texto) {
+    E.objetivo.textContent = texto;
+    const o = E.objetivo.parentElement;
+    o.classList.remove('nuevo'); void o.offsetWidth; o.classList.add('nuevo');
+  }
+}
+
+/* ---------------------------------------------------------
+   EFECTOS DE CÁMARA
+   --------------------------------------------------------- */
+function marcoImpacto(suave = false) {      // fotograma de impacto estilo anime
+  const c = suave ? 'impacto-suave' : 'impacto-anime';
+  E.escenario.classList.remove('impacto-anime', 'impacto-suave');
+  void E.escenario.offsetWidth;
+  E.escenario.classList.add(c);
+  setTimeout(() => E.escenario.classList.remove(c), suave ? 120 : 160);
+}
+function zoomGolpe() {
+  const c = $('capa-juego');
+  c.classList.remove('zoom-golpe'); void c.offsetWidth; c.classList.add('zoom-golpe');
+}
+
+/* Luz alrededor de Noel en las zonas oscuras y vaho al respirar con frío */
+function actualizarLuzYVaho(dt) {
+  if (E.mundo.classList.contains('oscuro')) {
+    E.oscuridad.style.setProperty('--lx', (jug.x - cam).toFixed(0) + 'px');
+    E.oscuridad.style.setProperty('--ly', (jug.y - jug.z - 50 * jug.escalaActual()).toFixed(0) + 'px');
+    const llama = otros.find((o) => o.tipo === 'ember');      // Ember conserva una llamita en su pértiga
+    E.oscuridad.style.setProperty('--ex', llama ? (llama.x - cam + llama.dir * -14).toFixed(0) + 'px' : '-500px');
+    E.oscuridad.style.setProperty('--ey', llama ? (llama.y - llama.def.h * llama.escalaActual() + 6).toFixed(0) + 'px' : '-500px');
+  }
+  if (/lago|palacio/.test(escena.clase)) {
+    jug.vahoT -= dt;
+    if (jug.vahoT <= 0) {
+      jug.vahoT = rand(1.6, 2.4);
+      const esc = jug.escalaActual();
+      fx('vaho', jug.x + jug.dir * 22 * esc, jug.y - jug.z - jug.def.h * esc * 0.62, 1600, { '--dir': jug.dir });
+    }
+  }
+}
+
+/* Viñeta roja y latido cuando queda poca vida */
+let latidoT = 0;
+function actualizarPeligro(dt) {
+  const pct = estado.pv / estado.pvMax;
+  const enJuego = estado.modo === 'juego' && estado.pv > 0;
+  E.escenario.classList.toggle('pv-bajo', enJuego && pct < 0.3);
+  E.escenario.classList.toggle('pv-critico', enJuego && pct < 0.15);
+  if (enJuego && pct < 0.3 && !estado.ocupado) {
+    latidoT -= dt;
+    if (latidoT <= 0) { latidoT = pct < 0.15 ? 0.6 : 1.05; sonido('latido'); }
+  }
 }
 
 /* ---------------------------------------------------------
@@ -1555,6 +2021,23 @@ function actualizarHud() {
   E.cristales.textContent = estado.cristales;
   E.regalos.textContent = estado.regalos.length;
   E.nivel.textContent = estado.nivel;
+  E.cristales.parentElement.classList.toggle('mejorable', puedeMejorar());
+  // Barra de acciones: se apaga lo que no se puede usar
+  const sl = E.slots;
+  sl.estrella.classList.toggle('no', estado.atb < 1);
+  sl.ventisca.classList.toggle('bloqueado', !estado.flags.ventisca);
+  sl.ventisca.classList.toggle('no', estado.atb < 2);
+  sl.galleta.classList.toggle('no', estado.galletas <= 0);
+  E.numGalletasSlot.textContent = estado.galletas;
+  if (jug) sl.esquiva.style.setProperty('--p', clamp(jug.dashCd / (estado.flags.cascabel ? 0.45 : 0.8), 0, 1));
+  // Piezas del trineo (se ven desde que Pip te pide ayuda)
+  const f = estado.flags;
+  E.piezas.hidden = !f.trineoDevuelto || f.trineoListo;
+  if (!E.piezas.hidden) {
+    E.piezas.querySelector('[data-p="patines"]').classList.toggle('on', !!f.patines);
+    E.piezas.querySelector('[data-p="timon"]').classList.toggle('on', !!f.timon);
+    E.piezas.querySelector('[data-p="cuerda"]').classList.toggle('on', !!f.cuerda);
+  }
   const ini = EXP_NIVEL[estado.nivel - 1] || 0, fin = EXP_NIVEL[estado.nivel];
   E.exp.style.width = fin ? clamp((estado.exp - ini) / (fin - ini), 0, 1) * 100 + '%' : '100%';
   if (jefe && !E.hudJefe.hidden) {
@@ -1610,6 +2093,7 @@ async function terminarJuego(tipo) {
    BUCLE PRINCIPAL
    --------------------------------------------------------- */
 let ultimo = performance.now();
+let revisarT = 0;
 let tTitulo = 0;
 function bucle(ahora) {
   const dt = Math.min(0.05, (ahora - ultimo) / 1000);
@@ -1637,11 +2121,17 @@ function bucle(ahora) {
       actualizarProyectiles(dtMundo);
       actualizarRecogibles(dt);
       actualizarInteractivos();
+      actualizarSeguidores(dt);
+      actualizarDesafio(dt);
+      comprobarSalidas();
       comprobarEncuentros();
       comprobarSala();
     }
     actualizarCamara();
+    actualizarLuzYVaho(dt);
+    if (++revisarT % 20 === 0 && estado.modo === 'juego') revisarMisiones();
   }
+  actualizarPeligro(dt);
 
   if (jug || otros.length) renderTodo();
   actualizarHud();

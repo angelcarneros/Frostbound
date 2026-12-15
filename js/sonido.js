@@ -50,6 +50,7 @@ function sonido(tipo) {
       jefe:     () => { tono(80, 1.2, 'sawtooth', 0.1, 50); ruido(1.2, 0.12, 500); },
       logro:    () => arpegio([784, 1046, 1318], 0.2, 'triangle', 0.05, 0.1),
       blip:     () => tono(880, 0.06, 'square', 0.04),
+      latido:   () => { tono(70, 0.12, 'sine', 0.22, 45); tono(62, 0.14, 'sine', 0.18, 40, 0.18); },
       letra:    () => tono(1200 + Math.random() * 200, 0.03, 'square', 0.015)
     };
     S[tipo]?.();
