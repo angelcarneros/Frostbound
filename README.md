@@ -2,7 +2,7 @@
 
 **Frostbound** es un action-RPG navideño en 2.5D que se juega en el navegador, hecho con HTML, CSS y un poco de JavaScript. Tiene pixel art e inspiración en los JRPG clásicos.
 
-Sobre un mar de nubes flotan las **Islas de Escarcha**. Esta Nochebuena, el **Frost King** ha robado la **Estrella de Nochebuena** que las mantiene en el cielo, y las islas empiezan a hundirse. Eres **Noel**, aprendiz del Bastón de Caramelo: habla con la gente de Villa Acebo, prepárate, cruza el Palacio Cristalino y recupera la estrella. Tus decisiones cambian el final.
+Hace trescientos años, el Guardián del Invierno y los fundadores de Villa Acebo forjaron la **Estrella de Nochebuena**, que mantiene las **Islas de Escarcha** flotando sobre un mar de nubes. El pacto solo pedía una silla libre en la mesa cada Nochebuena, y el pueblo lo olvidó. Ahora el Guardián, convertido en el **Frost King**, ha robado la estrella y las islas se hunden. Eres **Noel**, nieto de Elías, el último guardián: cruza el bosque, las minas y el palacio, descubre qué pasó y decide cómo termina esta Nochebuena.
 
 > Práctica de interciclo · Juego navideño con CSS como protagonista.
 
@@ -24,49 +24,53 @@ Recomendado: ábrelo con la extensión **Live Server** de VS Code (clic derecho 
 
 ## 🎮 Cómo se juega
 
-| Tecla | Acción |
-|---|---|
-| `A` / `D` | Moverse a izquierda y derecha |
-| `W` / `S` | Moverse hacia el fondo y hacia delante (profundidad 2.5D) |
-| `Espacio` / `K` | Saltar (sirve para esquivar las bolas de nieve y las esquirlas) |
-| `J` | Atacar con el bastón |
-| `L` / `Shift` | Esquivar (eres invulnerable un instante) |
-| `1` | Magia **Estrella fugaz** (gasta 1 carga ATB) |
-| `2` | Comer una galleta de jengibre (+40 PV) |
-| `E` / `Enter` | Hablar, abrir cofres, entrar en casas y avanzar los diálogos |
-| `P` / `Esc` | Pausa |
+| Teclado | Mando | Acción |
+|---|---|---|
+| `A` / `D` | Stick / cruceta | Moverse a izquierda y derecha |
+| `W` / `S` | Stick / cruceta | Moverse hacia el fondo y hacia delante (2.5D) |
+| `Espacio` / `K` | A | Saltar (esquiva bolas de nieve y esquirlas) |
+| `J` ×3 | X | Combo de 3 golpes. En el aire: ataque aéreo |
+| `L` / `Shift` | B | Esquivar. Si lo haces justo antes de un golpe: **esquiva perfecta** (cámara lenta y doble daño) |
+| `1` | Y | Magia **Estrella fugaz** (1 carga ATB) |
+| `3` | RB | Magia **Ventisca** en área (2 cargas ATB, se desbloquea en las minas) |
+| `2` | LB | Comer galleta de jengibre (+40 PV) |
+| `E` / `Enter` | A | Hablar, abrir, entrar, viajar y avanzar diálogos |
+| `I` / `Tab` | Select | Inventario, diario de Elías y logros |
+| `P` / `Esc` | Start | Pausa y opciones |
 
-**Desarrollo de la partida**
-1. **Villa Acebo**: un pueblo sobre islas flotantes unidas por puentes. Entra en la panadería de **Mara** y en el taller de **Bram**, habla con **Pip** y abre el cofre de la plaza.
-2. **Palacio Cristalino**: tres salas de combate con oleadas de enemigos. Al despejar cada sala se abre la puerta.
-3. **El salón del trono**: el combate contra el **Frost King**, que tiene dos fases.
+**Recorrido**
+1. 🎬 **Cinemática inicial** con la historia del Pacto de la Primera Nevada.
+2. 🏘️ **Villa Acebo**: entra en la panadería de Mara y en el taller de Bram, habla con Pip y abre el cofre.
+3. 🗺️ **Mapa del mundo**: viaja entre zonas desde el arco de piedra. Las zonas se desbloquean al avanzar.
+4. 🌲 **Bosque Susurrante**: emboscadas con muros de hielo, el Lobo de Escarcha y la primera página del diario.
+5. 💎 **Minas de Cristal**: murciélagos de cristal y el minijefe **General Cascanueces**, que te enseña la Ventisca.
+6. 🏰 **Palacio Cristalino**: tres salas y el jefe final, el **Frost King**.
 
-**Reglas**
-- La **barra ATB** se llena con el tiempo y al golpear. Cada segmento lleno es una carga de magia.
-- En los diálogos puedes **elegir respuestas**. Algunas suman puntos de **Espíritu Navideño ✨** y otras te dan objetos o mejoras.
-- Si tus PV llegan a 0, pierdes y puedes reintentar la sala.
-- **Dos finales**: con 3 o más ✨ puedes desbloquear el **final verdadero**.
+**Sistemas**
+- **Niveles y EXP**: los enemigos dan experiencia; al subir de nivel ganas PV y ataque.
+- **Cristales de aurora**: los sueltan los enemigos. En el taller, **Bram mejora tu bastón** (3 mejoras). Con cada mejora el bastón brilla de un color distinto.
+- **Espíritu Navideño ✨**: algunas decisiones en los diálogos suman puntos. Con 3 o más se desbloquea el **final verdadero**.
+- **Secundarias**: el trineo perdido de Pip, 10 regalos perdidos para Mara y las 3 páginas del diario de Elías.
+- **Logros**, **guardado automático** (botón «Continuar»), **opciones** (volumen, velocidad del texto, ayuda) y **modo fácil** para la exposición.
+- **Dos finales**, créditos y escena post-créditos.
 
-**Enemigos**
-- **Gloomling**: sombra rápida que se lanza a por ti con sus garras.
-- **Grimsnow**: muñeco de nieve malvado que ataca a distancia con bolas de nieve (¡salta para esquivarlas!).
-- **Frost King**: el jefe final. Golpea el suelo (sal de la zona roja), lanza esquirlas de hielo y, en su segunda fase, invoca sombras.
+**Enemigos**: Gloomling (cuerpo a cuerpo), Grimsnow (bolas de nieve), Lobo de Escarcha (embestida), Murciélago de Cristal (vuelo en picado), General Cascanueces (minijefe) y Frost King (jefe final).
 
 ---
 
 ## 🎨 CSS como protagonista
 
-- **Animaciones con `@keyframes`** (más de 40):
+- **Animaciones con `@keyframes`** (más de 80):
   - Sprites animados fotograma a fotograma con `steps()`, usando variables CSS (`--n`, `--w`, `--dur`).
-  - Cielo nocturno: estrellas que titilan, estrellas fugaces, aurora boreal, luna y nieve en tres capas.
-  - Islas flotantes y puentes que se balancean, nubes que avanzan y velas que parpadean.
-  - Efectos de combate: tajos, chispazos, números de daño, destello rojo al recibir daño, parpadeo de invulnerabilidad, imágenes fantasma al esquivar, curación, muertes (el Gloomling se disuelve y Grimsnow se derrite), aviso en el suelo y picos de hielo del jefe, temblor de pantalla.
-  - Interfaz: logo con brillo, cartel de zona, burbujas de chat, flecha del diálogo, retratos que entran, rayos del cofre.
-- **Transiciones**: barras de PV, ATB y jefe (con «vida fantasma» que baja más despacio), menús, opciones de diálogo, indicadores y fundido a negro entre escenas.
-- **Maquetación**: **CSS Grid** en el HUD, la caja de diálogo, las pantallas y los controles; **Flexbox** en los menús, las opciones de respuesta, el inventario y el centrado del escenario.
-- **2.5D y parallax**: JavaScript solo actualiza una variable `--cam` y cada capa se desplaza a su velocidad con `calc(var(--cam) * -0.22px)`. La profundidad se consigue con escala, sombras, `z-index` y la altura del salto.
-- **Pixel art nítido** con `image-rendering: pixelated`, y todo el escenario se escala a la ventana con `transform: scale(var(--escala))`.
-- **JavaScript**: solo la lógica (teclado, posiciones, colisiones, vida, diálogos y cambio de escena). Lo visual lo hace el CSS añadiendo y quitando clases.
+  - Cielo: estrellas que titilan, estrellas fugaces, aurora boreal, luna y nieve en tres capas; islas que flotan y puentes que se balancean.
+  - Cinemáticas con **bandas negras**, zoom lento sobre las ilustraciones y presentación de jefes con una franja en diagonal.
+  - Combate: tajos de colores según el bastón, anillos de impacto, números de daño, destello rojo, imágenes fantasma, ventisca giratoria, aviso rojo en el suelo, picos de hielo, cámara lenta azul, «LEVEL UP!» con columna de luz y temblor de pantalla.
+  - Mapa con la ruta dibujándose (`stroke-dashoffset`), regalos dibujados solo con CSS, cristales, avisos de logros y créditos.
+- **Transiciones**: barras de PV, EXP, ATB y jefe, menús, opciones de diálogo, casillas del inventario, nodos del mapa y fundido entre escenas.
+- **Maquetación**: **CSS Grid** en el HUD, el inventario, la caja de diálogo y las pantallas; **Flexbox** en menús, opciones, pestañas y avisos.
+- **2.5D y parallax**: JavaScript solo actualiza una variable `--cam`, y cada capa se desplaza a su velocidad con `calc()`.
+- **Pixel art nítido** con `image-rendering: pixelated`. Todo el juego se escala a la ventana con `transform: scale(var(--escala))`.
+- **JavaScript**: la lógica (teclado y mando, colisiones, vida, diálogos y escenas). Lo visual lo hace el CSS añadiendo y quitando clases.
 
 ---
 
@@ -79,18 +83,21 @@ frostbound/
 │   ├── base.css        # variables, escalado, pantallas, menús y logo
 │   ├── cielo.css       # cielo animado y nieve
 │   ├── escena.css      # capas con parallax, sprites y 2.5D
-│   ├── efectos.css     # efectos de combate y todos los @keyframes
-│   └── interfaz.css    # HUD, barras, diálogos y avisos
+│   ├── efectos.css     # efectos de combate y keyframes
+│   ├── interfaz.css    # HUD, barras, diálogos y avisos
+│   └── pantallas.css   # cinemáticas, jefes, mapa, inventario, opciones y créditos
 ├── js/
-│   ├── datos.js        # sprites, escenas, enemigos y oleadas
-│   ├── dialogos.js     # guion con diálogos y decisiones
-│   └── juego.js        # motor del juego
-├── docs/
-│   └── guion.md        # historia completa y finales
+│   ├── datos.js        # sprites, escenas, enemigos, objetos y logros
+│   ├── dialogos.js     # guion completo con decisiones
+│   ├── sonido.js       # efectos de sonido sintetizados (Web Audio)
+│   ├── juego.js        # motor: combate, enemigos, jefes y escenas
+│   └── interfaz.js     # menús, mapa, inventario, guardado y mando
+├── docs/guion.md       # historia completa
 └── assets/
-    ├── originales/     # hojas de sprites tal como salieron de la IA
-    ├── sprites/        # sprites recortados y preparados para el juego
-    └── fondos/         # fondos e islas preparados para el juego
+    ├── originales/     # imágenes tal como salieron de la IA
+    ├── sprites/        # sprites recortados y preparados
+    ├── fondos/         # fondos e islas preparados
+    └── cine/           # ilustraciones de la cinemática
 ```
 
 ---
@@ -100,7 +107,7 @@ frostbound/
 En este proyecto se ha usado inteligencia artificial como herramienta de apoyo:
 
 - **Claude (Anthropic)**: ayuda para planificar el juego y sus mecánicas, redactar los prompts para generar los sprites, preparar los sprites (quitar el fondo verde, recortarlos y alinearlos), escribir y depurar parte del código HTML, CSS y JavaScript, redactar el guion y este README.
-- **Gemini (Google)**: generación de las hojas de sprites en pixel art (Noel, enemigos, jefe, NPCs y retratos) y de los fondos, a partir de esos prompts.
+- **Gemini (Google)**: generación de las hojas de sprites en pixel art (personajes, enemigos, jefes, NPCs, retratos e iconos), de los fondos y de las ilustraciones de la cinemática, a partir de esos prompts.
 
 **Trabajo propio:** la idea y el diseño del juego, las decisiones de estilo, historia y personajes, la selección y revisión de las imágenes generadas, las pruebas del juego, la gestión del repositorio y la comprensión del código para poder explicarlo y modificarlo.
 
