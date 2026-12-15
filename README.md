@@ -2,7 +2,7 @@
 
 **Frostbound** es un action-RPG navideño en 2.5D que se juega en el navegador, hecho con HTML, CSS y un poco de JavaScript. Tiene pixel art e inspiración en los JRPG clásicos.
 
-Hace trescientos años, el Guardián del Invierno y los fundadores de Villa Acebo forjaron la **Estrella de Nochebuena**, que mantiene las **Islas de Escarcha** flotando sobre un mar de nubes. El pacto solo pedía una silla libre en la mesa cada Nochebuena, y el pueblo lo olvidó. Ahora el Guardián, convertido en el **Frost King**, ha robado la estrella y las islas se hunden. Eres **Noel**, nieto de Elías, el último guardián: cruza el bosque, las minas y el palacio, descubre qué pasó y decide cómo termina esta Nochebuena.
+Hace trescientos años, el Guardián del Invierno y los fundadores de Villa Jengibre forjaron la **Estrella de Nochebuena**, que mantiene las **Islas de Escarcha** flotando sobre un mar de nubes. El pacto solo pedía una silla libre en la mesa cada Nochebuena, y el pueblo lo olvidó. Ahora el Guardián, convertido en el **Frost King**, ha robado la estrella y las islas se hunden. Eres **Noel**, nieto de Elías, el último guardián: cruza el bosque, las minas y el palacio, descubre qué pasó y decide cómo termina esta Nochebuena.
 
 > Práctica de interciclo · Juego navideño con CSS como protagonista.
 
@@ -40,7 +40,7 @@ Recomendado: ábrelo con la extensión **Live Server** de VS Code (clic derecho 
 
 **Recorrido**
 1. 🎬 **Cinemática inicial** con la historia del Pacto de la Primera Nevada.
-2. 🏘️ **Villa Acebo**: entra en la panadería de Mara y en el taller de Bram, habla con Pip y abre el cofre.
+2. 🏘️ **Villa Jengibre**: entra en la panadería de Mara y en el taller de Bram, habla con Pip y abre el cofre.
 3. 🗺️ **Mapa del mundo**: viaja entre zonas desde el arco de piedra. Las zonas se desbloquean al avanzar.
 4. 🌲 **Bosque Susurrante**: emboscadas con muros de hielo, el Lobo de Escarcha y la primera página del diario.
 5. 💎 **Minas de Cristal**: murciélagos de cristal y el minijefe **General Cascanueces**, que te enseña la Ventisca.
@@ -57,6 +57,16 @@ Recomendado: ábrelo con la extensión **Live Server** de VS Code (clic derecho 
 **Enemigos**: Gloomling (cuerpo a cuerpo), Grimsnow (bolas de nieve), Lobo de Escarcha (embestida), Murciélago de Cristal (vuelo en picado), General Cascanueces (minijefe) y Frost King (jefe final).
 
 ---
+
+## 🗺️ Novedades de esta versión
+
+- **Misiones** (tecla **M**): principal = derrotar al General Cascanueces y al Rey Escarcha; secundarias obligatorias = reunir los regalos perdidos y reconstruir el trineo de Elías (patines, timón y cuerda). Los NPC dan pistas y lore sobre los enemigos.
+- **Campo de entrenamiento** con tutorial de la varita y maniquíes.
+- **Puentes en profundidad**: nuevas zonas hacia el fondo y hacia la cámara (Campo de entrenamiento, Callejón de los Faroles, Lago helado) con puentes de pixel art. Las señales «FUTURA EXPANSIÓN» marcan caminos aún sin terminar.
+- Nuevos NPC: Ember (farolero) y Lía con su gato Copo.
+- HUD renovado, aviso «¡Puedes mejorar el bastón!», viñeta roja con poca vida, tipografías pixel-art más legibles incluidas en `assets/fuentes/` (licencia OFL).
+- Efectos CSS: luz alrededor de Noel en zonas oscuras, reflejos en hielo, niebla, rayos de luz, distorsión de calor, gradación de color por zona, transición en iris y filtro retro opcional.
+- La música se añadirá más adelante.
 
 ## 🎨 CSS como protagonista
 

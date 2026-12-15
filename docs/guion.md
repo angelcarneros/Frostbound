@@ -2,7 +2,7 @@
 
 ## El lore
 
-**El Pacto de la Primera Nevada.** Hace trescientos años, el **Guardián del Invierno** y los fundadores de **Villa Acebo** unieron la primera nevada del invierno con la llama de la primera vela del pueblo. Así nació la **Estrella de Nochebuena**: mientras brille, las **Islas de Escarcha** flotan sobre el mar de nubes. El pacto solo pedía una cosa: **cada Nochebuena, una silla libre en la mesa para el Guardián**.
+**El Pacto de la Primera Nevada.** Hace trescientos años, el **Guardián del Invierno** y los fundadores de **Villa Jengibre** unieron la primera nevada del invierno con la llama de la primera vela del pueblo. Así nació la **Estrella de Nochebuena**: mientras brille, las **Islas de Escarcha** flotan sobre el mar de nubes. El pacto solo pedía una cosa: **cada Nochebuena, una silla libre en la mesa para el Guardián**.
 
 **El olvido.** Con los años, la gente dejó de poner la silla. Solo **Elías**, el abuelo de Noel y anterior portador del Bastón de Caramelo, seguía subiendo cada Nochebuena al Palacio Cristalino con una cesta de galletas de Mara. Le prometió al Guardián que, mientras viviera, nunca pasaría solo la Nochebuena. Hace tres inviernos que Elías no está, y nadie volvió a subir. El corazón del Guardián se heló del todo y se convirtió en el **Frost King**.
 
@@ -25,7 +25,7 @@
 ## Estructura
 
 1. **Cinemática inicial** (4 viñetas con bandas negras): el pacto, el olvido, la ventisca y Noel.
-2. **Villa Acebo**: Mara (galletas y la historia de Elías), Bram (afinado gratis y mejoras con cristales), Pip (llave estrella y misión del trineo), cofre de la plaza y 3 regalos. El arco de piedra abre el **mapa**.
+2. **Villa Jengibre**: Mara (galletas y la historia de Elías), Bram (afinado gratis y mejoras con cristales), Pip (llave estrella y misión del trineo), cofre de la plaza y 3 regalos. El arco de piedra abre el **mapa**.
 3. **Bosque Susurrante**: 2 emboscadas con muros de hielo (Gloomlings y Lobos de Escarcha), la **página 1 del diario** en el santuario, el **trineo de Pip** y 4 regalos.
 4. **Minas de Cristal**: 2 oleadas (murciélagos, Grimsnows y lobos), la **página 2 del diario**, cristales y 3 regalos. Jefe: **General Cascanueces**. Al liberarlo te enseña la **Ventisca** y te da la **página 3**.
 5. **Palacio Cristalino**: 3 salas y el **Frost King**.
