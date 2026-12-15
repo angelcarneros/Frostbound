@@ -51,8 +51,7 @@
     radial-gradient(ellipse 35% 40% at 30% 50%, rgba(80, 255, 190, .38), transparent 70%),
     radial-gradient(ellipse 30% 35% at 62% 40%, rgba(120, 140, 255, .35), transparent 70%),
     radial-gradient(ellipse 25% 30% at 85% 60%, rgba(214, 92, 255, .25), transparent 70%);
-  filter: blur(18px);
-  mix-blend-mode: screen;
+  will-change: transform;
   animation: aurora 14s ease-in-out infinite alternate;
 }
 
@@ -132,7 +131,6 @@
   background-image: radial-gradient(3px 3px at 100px 90px, #fff 60%, transparent 61%);
   background-size: 340px 260px;
   opacity: .85;
-  filter: blur(1px);
   animation: nevar 6s linear infinite;
 }
 

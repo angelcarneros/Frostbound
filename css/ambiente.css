@@ -38,20 +38,13 @@
   pointer-events: none;
   opacity: 0;
   background: rgba(3, 4, 18, .93);
-  /* Dos agujeros de luz: Noel (--lx, --ly) y, si hay, una llamita cercana (--ex, --ey).
-     mask-composite: intersect hace que la oscuridad solo quede donde las dos capas son opacas. */
-  -webkit-mask:
-    radial-gradient(circle at var(--lx, 50%) var(--ly, 60%), transparent 0 60px, rgba(0, 0, 0, .55) 115px, #000 190px),
-    radial-gradient(circle at var(--ex, -500px) var(--ey, -500px), transparent 0 18px, rgba(0, 0, 0, .7) 50px, #000 80px);
-  -webkit-mask-composite: source-in;
-  mask:
-    radial-gradient(circle at var(--lx, 50%) var(--ly, 60%), transparent 0 60px, rgba(0, 0, 0, .55) 115px, #000 190px),
-    radial-gradient(circle at var(--ex, -500px) var(--ey, -500px), transparent 0 18px, rgba(0, 0, 0, .7) 50px, #000 80px);
-  mask-composite: intersect;
-  transition: opacity 1.4s ease;
+  /* Un solo degradado radial (barato): agujero de luz alrededor de Noel.
+     La llamita de Ember se pinta aparte en ::after como brillo cálido. */
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 60%), rgba(3, 4, 18, 0) 0 60px, rgba(3, 4, 18, .55) 115px, rgba(3, 4, 18, .93) 190px);
 }
-.mundo.oscuro .oscuridad { opacity: 1; animation: luz-respira 2.4s ease-in-out infinite; }
-.mundo.cueva.oscuro .oscuridad { background: rgba(8, 4, 26, .6); }
+.mundo.oscuro .oscuridad { opacity: 1; }
+.oscuridad::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--ex, -500px) var(--ey, -500px), rgba(255, 190, 90, .35) 0 14px, rgba(255, 150, 60, .12) 50px, transparent 90px); }
+.mundo.cueva.oscuro .oscuridad { background: radial-gradient(circle at var(--lx, 50%) var(--ly, 60%), rgba(8, 4, 26, 0) 0 60px, rgba(8, 4, 26, .3) 115px, rgba(8, 4, 26, .6) 190px); }
 .mundo.callejon .luces { transition: opacity 1.4s ease; }
 .mundo.callejon.oscuro .luces { opacity: 0; }
 .mundo.encendiendo .luz { animation: farol-enciende 1.4s ease-out both; }
@@ -61,7 +54,7 @@
 @keyframes luz-respira { 50% { filter: brightness(.92); } }
 
 /* ---------- Niebla en capas (bosque) ---------- */
-.niebla { position: absolute; left: -80px; right: -80px; pointer-events: none; display: none; filter: blur(8px); }
+.niebla { position: absolute; left: -80px; right: -80px; pointer-events: none; display: none; }
 .mundo.bosque .niebla { display: block; }
 .niebla--1 {
   top: 200px;
@@ -92,18 +85,16 @@
   right: 0;
   top: -520px;
   height: 1060px;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, .85) 0 5px, transparent 11px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .8) 0 3px, rgba(255, 255, 255, .35) 6px, transparent 11px);
   background-size: 400px 260px;
   background-position: calc(var(--cam) * -1.4px + 60px) 40px;
-  filter: blur(3px);
   opacity: .5;
   animation: pp-caer 10s linear infinite;
 }
 .pp-copos--2 {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, .7) 0 8px, transparent 15px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .6) 0 5px, rgba(255, 255, 255, .25) 10px, transparent 16px);
   background-size: 640px 520px;
   background-position: calc(var(--cam) * -1.8px + 300px) 120px;
-  filter: blur(5px);
   opacity: .35;
   animation-duration: 7s;
 }
@@ -118,7 +109,7 @@
   height: 46px;
   background: linear-gradient(180deg, rgba(240, 250, 255, .95), rgba(150, 210, 255, .5));
   clip-path: polygon(0 0, 100% 0, 100% 30%, 97% 90%, 94% 30%, 88% 60%, 84% 25%, 78% 100%, 73% 30%, 66% 55%, 61% 25%, 55% 80%, 50% 25%, 44% 45%, 39% 25%, 33% 95%, 28% 30%, 22% 50%, 17% 25%, 11% 85%, 6% 30%, 3% 55%, 0 30%);
-  filter: blur(1.5px) drop-shadow(0 0 6px #9ee6ff);
+  
 }
 .mundo.callejon .pp-carambanos { display: block; }
 
@@ -159,17 +150,16 @@
   inset: 0;
   z-index: 20;
   pointer-events: none;
-  mix-blend-mode: soft-light;
   background-color: transparent;
   transition: background-color 1.5s ease;
 }
-.mundo.pueblo .gradacion        { background-color: rgba(255, 170, 90, .28); }
-.mundo.bosque .gradacion        { background-color: rgba(60, 200, 170, .3); }
-.mundo.cueva .gradacion         { background-color: rgba(150, 90, 255, .34); }
-.mundo.palacio .gradacion       { background-color: rgba(90, 200, 255, .3); }
-.mundo.callejon .gradacion      { background-color: rgba(255, 140, 60, .26); }
-.mundo.lago .gradacion          { background-color: rgba(120, 180, 255, .24); }
-.mundo.entrenamiento .gradacion { background-color: rgba(255, 200, 140, .22); }
+.mundo.pueblo .gradacion        { background-color: rgba(255, 170, 90, .09); }
+.mundo.bosque .gradacion        { background-color: rgba(60, 200, 170, .09); }
+.mundo.cueva .gradacion         { background-color: rgba(150, 90, 255, .09); }
+.mundo.palacio .gradacion       { background-color: rgba(90, 200, 255, .09); }
+.mundo.callejon .gradacion      { background-color: rgba(255, 140, 60, .09); }
+.mundo.lago .gradacion          { background-color: rgba(120, 180, 255, .09); }
+.mundo.entrenamiento .gradacion { background-color: rgba(255, 200, 140, .09); }
 .mundo.interior:not(.cueva) .gradacion { background-color: rgba(255, 160, 80, .22); }
 
 /* ---------- Partículas de ambiente ---------- */

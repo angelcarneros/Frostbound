@@ -204,15 +204,14 @@
 .rama { position: absolute; top: 0; width: 0; height: 0; }
 .rama__tablas {
   position: absolute;
-  left: -105px;
-  width: 210px;
-  height: 262px;
+  left: -50px;
+  width: 100px;
+  height: 125px;
   background: url(../assets/puente-vertical.png) center / 100% 100% no-repeat;
   image-rendering: pixelated;
-  animation: balanceo-puente 3s ease-in-out infinite;
 }
-.rama--arriba .rama__tablas { top: -10px; }
-.rama--abajo .rama__tablas { top: 300px; }
+.rama--arriba .rama__tablas { top: 128px; }
+.rama--abajo .rama__tablas { top: 322px; }
 /* Isla lejana al final del puente: un trocito del destino con una roca debajo */
 .rama__isla {
   position: absolute;

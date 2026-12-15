@@ -319,9 +319,9 @@
 
 @keyframes titilar      { from { opacity: .35; } to { opacity: 1; } }
 @keyframes aurora       {
-  0%   { transform: translateX(-4%) skewX(-6deg) scaleY(1); filter: blur(18px) hue-rotate(0deg); }
+  0%   { transform: translateX(-4%) skewX(-6deg) scaleY(1); }
   50%  { transform: translateX(3%) skewX(5deg) scaleY(1.15); }
-  100% { transform: translateX(6%) skewX(-3deg) scaleY(.9); filter: blur(22px) hue-rotate(40deg); }
+  100% { transform: translateX(6%) skewX(-3deg) scaleY(.9); }
 }
 @keyframes latido-luna  { 50% { box-shadow: 0 0 32px 10px rgba(255, 248, 210, .55), 0 0 110px 40px rgba(190, 210, 255, .25); } }
 @keyframes fugaz {
