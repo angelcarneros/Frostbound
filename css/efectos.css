@@ -11,6 +11,9 @@
 /* Enemigo golpeado: destello blanco y pequeño retroceso */
 .ent.impacto .ent__cuerpo { animation: golpe-blanco .25s ease-out both; }
 
+/* Golpe más contundente: se aplasta y se pone blanco */
+.ent.impacto .ent__cuerpo { animation: golpe-blanco .26s ease-out both; }
+
 /* Muertes */
 .ent.muere-humo .ent__cuerpo  { animation: disolver 0.8s ease-in forwards; }
 .ent.muere-nieve .ent__cuerpo { animation: derretir 0.9s ease-in forwards; }
@@ -52,18 +55,33 @@
 /* ---------- Tajo del bastón ---------- */
 .tajo {
   position: absolute;
-  width: 110px;
-  height: 110px;
-  margin: -55px 0 0 -55px;
+  width: 130px;
+  height: 130px;
+  margin: -65px 0 0 -65px;
   border-radius: 50%;
-  border: 6px solid transparent;
-  border-right-color: rgba(255, 255, 255, .95);
-  border-top-color: rgba(190, 230, 255, .6);
-  filter: drop-shadow(0 0 6px #bfe8ff);
+  border: 9px solid transparent;
+  border-right-color: rgba(255, 255, 255, 1);
+  border-top-color: rgba(255, 120, 140, .75);
+  border-bottom-color: rgba(190, 230, 255, .5);
+  filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ff8fa0);
   animation: tajo .25s ease-out forwards;
   pointer-events: none;
 }
 .tajo.izq { scale: -1 1; }
+.tajo--2 { border-right-color: transparent; border-left-color: #fff; rotate: 180deg; }
+.tajo--3 { width: 180px; height: 180px; margin: -90px 0 0 -90px; border-width: 12px; border-right-color: var(--color-baston, #fff); filter: drop-shadow(0 0 12px var(--color-baston, #fff)) drop-shadow(0 0 20px #ffd45c); }
+.tajo--aereo { border-right-color: transparent; border-bottom-color: #fff; }
+.ent.baston-2 ~ .tajo, .tajo { border-top-color: var(--color-baston, rgba(255, 120, 140, .75)); }
+
+/* Aviso de que un enemigo va a atacar */
+.ent.preparando .ent__cuerpo { animation: aviso-enemigo .18s steps(2, jump-none) infinite; }
+.ent.muere-hielo .ent__cuerpo { animation: derretir-hielo .8s ease-in forwards; }
+.ent.muere-hielo .ent__sombra { animation: desvanecer .8s forwards; }
+
+.num--exp { font-size: 15px; color: #bfe8ff; }
+.num--cristal { font-size: 16px; color: #9ee6ff; }
+.trineo-suelo { font-size: 34px; filter: drop-shadow(0 0 8px #ffd45c); }
+.recogible.salta > * { animation: salto-cristal .5s ease-out, flotar-objeto 1.6s .5s ease-in-out infinite; }
 
 /* Chispa de impacto */
 .chispazo {
@@ -78,6 +96,70 @@
   animation: chispazo .25s ease-out forwards;
   pointer-events: none;
 }
+
+/* Chispazo más grande en críticos, anillo de impacto y esquirlas que saltan */
+.chispazo--critico { width: 80px; height: 80px; margin: -40px 0 0 -40px; filter: drop-shadow(0 0 8px var(--oro)); }
+.impacto-anillo {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 10px #bfe8ff;
+  animation: impacto-anillo .35s ease-out forwards;
+  pointer-events: none;
+}
+.esquirla-golpe {
+  position: absolute;
+  width: 8px;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 6px #bfe8ff;
+  rotate: var(--r);
+  animation: esquirla-golpe .45s ease-out forwards;
+  pointer-events: none;
+}
+.num--golpe { font-size: 26px; }
+
+/* Barra de vida pequeña encima de los enemigos */
+.vida-enemigo {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 54px;
+  height: 7px;
+  margin-left: -27px;
+  border: 2px solid #12163a;
+  border-radius: 4px;
+  background: #3a1020;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.vida-enemigo i { display: block; height: 100%; background: linear-gradient(#ff9a9a, #e2364a); transition: width .2s ease-out; }
+.vida-enemigo.visible { opacity: 1; }
+
+/* Contador de combo */
+.combo {
+  position: absolute;
+  top: 96px;
+  right: 18px;
+  z-index: 26;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--fuente);
+  color: var(--oro);
+  text-shadow: 2px 2px 0 #4a2600, 0 0 10px rgba(255, 212, 92, .7);
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.combo b { font-size: 40px; }
+.combo span { font-size: 16px; letter-spacing: 2px; }
+.combo.visible { opacity: 1; transform: translateX(0); }
+.combo.pop b { animation: combo-pop .25s ease-out; }
 
 /* ---------- Proyectiles ---------- */
 .proyectil { position: absolute; pointer-events: none; }
@@ -190,6 +272,7 @@
 }
 
 /* ---------- Temblor de pantalla ---------- */
+.mundo.temblor-leve { animation: temblor-leve .14s linear; }
 .mundo.temblor { animation: temblor .3s linear; }
 .mundo.temblor-fuerte { animation: temblor-fuerte .5s linear; }
 
@@ -262,7 +345,11 @@
   100% { filter: none; }
 }
 @keyframes parpadeo-inv  { 50% { opacity: .35; } }
-@keyframes golpe-blanco  { 0% { filter: brightness(4) saturate(0); translate: 6px 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes golpe-blanco  {
+  0%   { filter: brightness(5) saturate(0) drop-shadow(0 0 6px #fff); scale: 1.18 .84; translate: 8px 0; }
+  40%  { filter: brightness(2.2) saturate(.3); scale: .92 1.08; }
+  100% { filter: none; scale: 1 1; translate: 0 0; }
+}
 @keyframes disolver      { to { opacity: 0; filter: blur(4px) brightness(.3) hue-rotate(60deg); translate: 0 -30px; scale: 1.4 .6; } }
 @keyframes derretir      { 40% { scale: 1.15 .8; } to { opacity: 0; scale: 1.5 .05; filter: brightness(1.6); } }
 @keyframes desvanecer    { to { opacity: 0; } }
@@ -282,6 +369,12 @@
 @keyframes anillo-cura   { from { scale: .3; opacity: 1; } to { scale: 1.5; opacity: 0; } }
 @keyframes subir-particula { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: var(--x, 0) -70px; } }
 
+@keyframes aviso-enemigo { 50% { filter: drop-shadow(0 0 6px #ff3050) brightness(1.4); } }
+@keyframes salto-cristal { 0% { translate: -50% 0; } 40% { translate: -50% -40px; } 100% { translate: -50% 0; } }
+@keyframes temblor-leve { 25% { transform: translate(-3px, 1px); } 75% { transform: translate(3px, -1px); } }
+@keyframes impacto-anillo { from { scale: .3; opacity: 1; } to { scale: 3.2; opacity: 0; } }
+@keyframes esquirla-golpe { from { translate: 0 0; opacity: 1; } to { translate: var(--x) var(--y); opacity: 0; } }
+@keyframes combo-pop     { 0% { scale: 1.7; } 100% { scale: 1; } }
 @keyframes temblor {
   0%, 100% { transform: translate(0, 0); }
   20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); }

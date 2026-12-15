@@ -254,7 +254,31 @@
   -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%);
   animation: rayos 8s linear infinite;
 }
-.aviso-objeto__icono { position: relative; font-size: 64px; filter: drop-shadow(0 0 14px #ffd45c); animation: objeto-aparece .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.aviso-objeto__icono {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  background: url('../assets/sprites/iconos.png') no-repeat;
+  background-size: 1152px 96px;
+  font-size: 70px;
+  filter: drop-shadow(0 0 14px #ffd45c);
+  animation: objeto-aparece .6s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.aviso-objeto__icono.emoji { background: none; }
+.aviso-objeto p b { display: block; color: var(--oro); font-size: 20px; margin-bottom: 2px; }
+
+/* Nivel y experiencia */
+.nivel { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--oro); text-shadow: 1px 1px 0 #000; }
+.exp { width: 160px; height: 5px; border-radius: 3px; background: #101a44; border: 1px solid #cfe6ff; overflow: hidden; }
+.exp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8fd8ff, #fff6c9); transition: width .4s ease-out; }
+
+/* Mini iconos del HUD */
+.objeto { display: inline-flex; align-items: center; gap: 4px; }
+.mini-icono { width: 20px; height: 20px; background: url('../assets/sprites/iconos.png') no-repeat; background-size: 240px 20px; background-position: calc(var(--i) * -20px) 0; }
+.mini-regalo { position: relative; width: 14px; height: 12px; margin-top: 4px; background: linear-gradient(90deg, transparent 40%, #ffd45c 40% 60%, transparent 60%), #e2364a; border-radius: 2px; }
+.mini-regalo::before { content: ''; position: absolute; left: -2px; right: -2px; top: -4px; height: 4px; background: #c22038; border-radius: 1px; }
 .aviso-objeto p {
   position: relative;
   max-width: 520px;
