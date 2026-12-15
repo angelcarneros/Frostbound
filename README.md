@@ -76,7 +76,7 @@ frostbound/
 En este proyecto se ha usado inteligencia artificial como herramienta de apoyo:
 
 - **Claude (Anthropic)**: ayuda para planificar el juego y sus mecánicas, redactar los prompts para generar los sprites, preparar los sprites (quitar el fondo verde, recortarlos y alinearlos), escribir y depurar parte del código HTML, CSS y JavaScript, y redactar este README.
-- **[Nombre de la IA de imágenes]**: generación de las hojas de sprites en pixel art (Noel, enemigos y jefe) y de los fondos, a partir de esos prompts.
+- **Gemini (Google)**: generación de las hojas de sprites en pixel art (Noel, enemigos y jefe) y de los fondos, a partir de esos prompts.
 
 **Trabajo propio:** la idea y el diseño del juego, las decisiones de estilo y de los personajes, la selección y revisión de las imágenes generadas, las pruebas del juego, la gestión del repositorio y la comprensión del código para poder explicarlo y modificarlo.
 
