@@ -1,0 +1,309 @@
+/* =========================================================
+   FROSTBOUND · efectos.css
+   Efectos de combate y todas las animaciones @keyframes
+   ========================================================= */
+
+/* ---------- Recibir daño: Noel se pone rojo y parpadea ---------- */
+.ent.golpeado .ent__cuerpo { animation: golpe-rojo .45s steps(1) both; }
+.ent.invulnerable .ent__cuerpo { animation: parpadeo-inv .12s steps(2, jump-none) infinite; }
+.ent.golpeado.invulnerable .ent__cuerpo { animation: golpe-rojo .45s steps(1) both, parpadeo-inv .12s .45s steps(2, jump-none) infinite; }
+
+/* Enemigo golpeado: destello blanco y pequeño retroceso */
+.ent.impacto .ent__cuerpo { animation: golpe-blanco .25s ease-out both; }
+
+/* Muertes */
+.ent.muere-humo .ent__cuerpo  { animation: disolver 0.8s ease-in forwards; }
+.ent.muere-nieve .ent__cuerpo { animation: derretir 0.9s ease-in forwards; }
+.ent.muere-humo .ent__sombra,
+.ent.muere-nieve .ent__sombra { animation: desvanecer .8s forwards; }
+
+/* Aura cuando la barra ATB está llena */
+.ent.atb-lleno .ent__cuerpo { filter: drop-shadow(0 0 4px rgba(255, 215, 90, .9)); animation: aura-atb 1s ease-in-out infinite alternate; }
+
+/* Comer galleta: brillo verde */
+.ent.curandose .ent__cuerpo { animation: brillo-cura .9s ease-out; }
+
+/* Esquiva: imágenes fantasma que se quedan atrás */
+.fantasma {
+  position: absolute;
+  pointer-events: none;
+  opacity: .55;
+  filter: brightness(1.6) saturate(.2) drop-shadow(0 0 4px #9ed8ff);
+  animation: fantasma .35s ease-out forwards;
+}
+
+/* ---------- Números de daño y curación ---------- */
+.num {
+  position: absolute;
+  font-family: var(--fuente);
+  font-weight: 700;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 2px 0 #1a0c2c, -2px 0 #1a0c2c, 0 2px #1a0c2c, 0 -2px #1a0c2c;
+  transform: translate(-50%, -50%);
+  animation: numero-sube .9s cubic-bezier(.2, 1.4, .4, 1) forwards;
+  pointer-events: none;
+  z-index: 9999;
+}
+.num--jugador { color: #ff5a6e; }
+.num--cura    { color: var(--verde); }
+.num--critico { color: var(--oro); font-size: 28px; }
+
+/* ---------- Tajo del bastón ---------- */
+.tajo {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  border-right-color: rgba(255, 255, 255, .95);
+  border-top-color: rgba(190, 230, 255, .6);
+  filter: drop-shadow(0 0 6px #bfe8ff);
+  animation: tajo .25s ease-out forwards;
+  pointer-events: none;
+}
+.tajo.izq { scale: -1 1; }
+
+/* Chispa de impacto */
+.chispazo {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  background: conic-gradient(from 0deg, #fff 0 8%, transparent 8% 25%, #fff 25% 33%, transparent 33% 50%, #fff 50% 58%, transparent 58% 75%, #fff 75% 83%, transparent 83%);
+  border-radius: 50%;
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: chispazo .25s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ---------- Proyectiles ---------- */
+.proyectil { position: absolute; pointer-events: none; }
+
+.estrella-magica {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: radial-gradient(circle, #fff 0 20%, var(--oro) 35%, rgba(255, 170, 40, 0) 70%);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 8px #ffd45c);
+  animation: girar .5s linear infinite;
+}
+.estela {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c9, rgba(255, 200, 80, 0) 70%);
+  animation: estela .4s ease-out forwards;
+  pointer-events: none;
+}
+
+.bola-nieve {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 40%, #cfe3f7 60%, #8fb3d9 100%);
+  box-shadow: 0 0 0 2px #26365f;
+  animation: girar .4s linear infinite;
+}
+
+.esquirla {
+  width: 46px;
+  height: 16px;
+  margin: -8px 0 0 -23px;
+  background: linear-gradient(90deg, rgba(160, 230, 255, 0), #bff0ff 40%, #ffffff);
+  clip-path: polygon(0 50%, 70% 0, 100% 50%, 70% 100%);
+  filter: drop-shadow(0 0 6px #5fd0ff);
+}
+.esquirla.izq { scale: -1 1; }
+
+/* ---------- Ataques del Frost King ---------- */
+.aviso-suelo {                     /* zona roja antes del golpe: ¡esquiva! */
+  position: absolute;
+  height: 64px;
+  margin-top: -32px;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 80, 100, .95);
+  background: radial-gradient(ellipse, rgba(255, 60, 90, .35), rgba(255, 60, 90, .05) 70%);
+  animation: aviso-suelo var(--t, .6s) ease-in forwards;
+  pointer-events: none;
+}
+.pico-hielo {
+  position: absolute;
+  width: 26px;
+  height: 70px;
+  margin-left: -13px;
+  background: linear-gradient(180deg, #ffffff, #9ee6ff 45%, #2f86d6);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 5px #6fd6ff);
+  animation: pico-hielo .7s cubic-bezier(.2, 1.6, .4, 1) forwards;
+  pointer-events: none;
+}
+.onda {
+  position: absolute;
+  width: 40px;
+  height: 14px;
+  margin: -7px 0 0 -20px;
+  border-radius: 50%;
+  border: 3px solid rgba(190, 240, 255, .9);
+  animation: onda .6s ease-out forwards;
+  pointer-events: none;
+}
+.portal-sombra {
+  position: absolute;
+  width: 80px;
+  height: 22px;
+  margin: -11px 0 0 -40px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #2a0b3c, rgba(120, 40, 200, .6) 50%, transparent 72%);
+  animation: portal 1s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ---------- Curación ---------- */
+.anillo-cura {
+  position: absolute;
+  width: 90px;
+  height: 26px;
+  margin: -13px 0 0 -45px;
+  border-radius: 50%;
+  border: 3px solid var(--verde);
+  box-shadow: 0 0 12px var(--verde), inset 0 0 10px var(--verde);
+  animation: anillo-cura .9s ease-out forwards;
+  pointer-events: none;
+}
+.particula {
+  position: absolute;
+  font-size: 14px;
+  color: #b8ffcc;
+  text-shadow: 0 0 6px var(--verde);
+  animation: subir-particula 1s ease-out forwards;
+  animation-delay: var(--d, 0s);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Temblor de pantalla ---------- */
+.mundo.temblor { animation: temblor .3s linear; }
+.mundo.temblor-fuerte { animation: temblor-fuerte .5s linear; }
+
+/* ---------- Cartel con el nombre de la zona ---------- */
+.cartel-zona {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.cartel-zona span {
+  padding: 8px 60px;
+  font-family: var(--fuente-titulo);
+  font-size: 30px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #0b1447, 0 0 16px rgba(140, 210, 255, .8);
+  background: linear-gradient(90deg, transparent, rgba(8, 14, 50, .75) 20%, rgba(8, 14, 50, .75) 80%, transparent);
+  opacity: 0;
+}
+.cartel-zona.visible span { animation: cartel 3s ease both; }
+
+/* =========================================================
+   KEYFRAMES
+   ========================================================= */
+@keyframes sprite-bucle { from { background-position: 0 0; } to { background-position: calc(var(--w) * var(--n) * -1) 0; } }
+@keyframes sprite-una   { from { background-position: 0 0; } to { background-position: calc(var(--w) * (var(--n) - 1) * -1) 0; } }
+
+@keyframes respirar     { 0%, 100% { scale: 1 1; } 50% { scale: 1.02 .975; } }
+@keyframes flotar-gloom { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes flotar       { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes flotar-capa  { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes flotar-isla  { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes balanceo-puente { 0%, 100% { rotate: 0deg; } 50% { rotate: .4deg; } }
+@keyframes girar        { to { rotate: 360deg; } }
+@keyframes parpadeo     { 50% { opacity: 0; } }
+@keyframes cursor-latido { to { transform: translateX(4px); } }
+@keyframes brillo-logo  { 0%, 30% { background-position: 150% 0; } 70%, 100% { background-position: -50% 0; } }
+@keyframes aparecer-arriba { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+@keyframes titilar      { from { opacity: .35; } to { opacity: 1; } }
+@keyframes aurora       {
+  0%   { transform: translateX(-4%) skewX(-6deg) scaleY(1); filter: blur(18px) hue-rotate(0deg); }
+  50%  { transform: translateX(3%) skewX(5deg) scaleY(1.15); }
+  100% { transform: translateX(6%) skewX(-3deg) scaleY(.9); filter: blur(22px) hue-rotate(40deg); }
+}
+@keyframes latido-luna  { 50% { box-shadow: 0 0 32px 10px rgba(255, 248, 210, .55), 0 0 110px 40px rgba(190, 210, 255, .25); } }
+@keyframes fugaz {
+  0%   { opacity: 0; transform: rotate(-25deg) translateX(0); }
+  2%   { opacity: 1; }
+  10%  { opacity: 0; transform: rotate(-25deg) translateX(-420px); }
+  100% { opacity: 0; transform: rotate(-25deg) translateX(-420px); }
+}
+@keyframes nevar        { from { transform: translate(0, 0); } to { transform: translate(-60px, 540px); } }
+@keyframes nubes-deriva { from { translate: 0 0; } to { translate: -960px 0; } }
+
+@keyframes vela          { from { opacity: .55; scale: .92; } to { opacity: 1; scale: 1.06; } }
+@keyframes destello-hielo { from { opacity: .3; } to { opacity: .9; } }
+
+@keyframes burbuja-pop   { 0% { transform: translateX(-50%) scale(.3); } 100% { transform: translateX(-50%) scale(1); } }
+@keyframes rebote-suave  { 50% { transform: translate(-50%, -11px); } }
+
+@keyframes golpe-rojo {
+  0%   { filter: brightness(.9) sepia(1) saturate(9) hue-rotate(-45deg) drop-shadow(0 0 6px #ff2040); }
+  50%  { filter: none; }
+  75%  { filter: brightness(.9) sepia(1) saturate(9) hue-rotate(-45deg); }
+  100% { filter: none; }
+}
+@keyframes parpadeo-inv  { 50% { opacity: .35; } }
+@keyframes golpe-blanco  { 0% { filter: brightness(4) saturate(0); translate: 6px 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes disolver      { to { opacity: 0; filter: blur(4px) brightness(.3) hue-rotate(60deg); translate: 0 -30px; scale: 1.4 .6; } }
+@keyframes derretir      { 40% { scale: 1.15 .8; } to { opacity: 0; scale: 1.5 .05; filter: brightness(1.6); } }
+@keyframes desvanecer    { to { opacity: 0; } }
+@keyframes aura-atb      { from { filter: drop-shadow(0 0 2px rgba(255, 215, 90, .6)); } to { filter: drop-shadow(0 0 8px rgba(255, 215, 90, 1)); } }
+@keyframes brillo-cura   { 0% { filter: brightness(1.8) drop-shadow(0 0 10px #4ee07a); } 100% { filter: none; } }
+@keyframes fantasma      { to { opacity: 0; translate: 0 -4px; } }
+
+@keyframes numero-sube   { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 30% { transform: translate(-50%, -150%) scale(1.25); } 100% { transform: translate(-50%, -260%) scale(1); opacity: 0; } }
+@keyframes tajo          { from { opacity: 1; rotate: -70deg; scale: .6; } to { opacity: 0; rotate: 40deg; scale: 1.15; } }
+@keyframes chispazo      { from { scale: .2; opacity: 1; } to { scale: 1.4; opacity: 0; rotate: 45deg; } }
+@keyframes estela        { to { scale: .1; opacity: 0; } }
+
+@keyframes aviso-suelo   { 0% { opacity: .2; scale: .4 1; } 80% { opacity: 1; scale: 1 1; } 100% { opacity: 1; scale: 1 1; background: rgba(255, 60, 90, .55); } }
+@keyframes pico-hielo    { 0% { scale: 1 0; } 40% { scale: 1 1.15; } 70% { scale: 1 1; opacity: 1; } 100% { scale: 1 .9; opacity: 0; } }
+@keyframes onda          { to { scale: 7; opacity: 0; } }
+@keyframes portal        { 0% { scale: .1; opacity: 0; } 30% { scale: 1.2; opacity: 1; } 100% { scale: 1.6; opacity: 0; } }
+@keyframes anillo-cura   { from { scale: .3; opacity: 1; } to { scale: 1.5; opacity: 0; } }
+@keyframes subir-particula { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: var(--x, 0) -70px; } }
+
+@keyframes temblor {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); }
+  60% { transform: translate(-3px, -1px); } 80% { transform: translate(3px, 1px); }
+}
+@keyframes temblor-fuerte {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-9px, 4px); } 30% { transform: translate(8px, -5px); }
+  50% { transform: translate(-6px, 3px); } 70% { transform: translate(5px, -2px); } 90% { transform: translate(-2px, 1px); }
+}
+@keyframes cartel {
+  0%   { opacity: 0; transform: translateY(-12px); letter-spacing: 14px; }
+  20%  { opacity: 1; transform: translateY(0); letter-spacing: 4px; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes rayos         { to { rotate: 360deg; } }
+@keyframes objeto-aparece { 0% { scale: 0; rotate: -30deg; } 60% { scale: 1.3; rotate: 8deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes escribir-cursor { 50% { opacity: 0; } }
+@keyframes dialogo-entra { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes retrato-entra { from { opacity: 0; translate: -40px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes retrato-entra-der { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes atb-lleno     { from { box-shadow: 0 0 2px #ffd45c; } to { box-shadow: 0 0 10px #ffd45c, 0 0 2px #fff inset; } }
+@keyframes espiritu-gana { 0% { scale: 1; } 40% { scale: 1.8; filter: brightness(2); } 100% { scale: 1; } }
+@keyframes pv-bajo       { 50% { filter: brightness(1.6); } }
