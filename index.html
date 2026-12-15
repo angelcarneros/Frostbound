@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/escena.css">
   <link rel="stylesheet" href="css/efectos.css">
   <link rel="stylesheet" href="css/interfaz.css">
+  <link rel="stylesheet" href="css/pantallas.css">
 </head>
 <body>
   <!-- El "escenario" mide 960x540 y se escala con CSS para llenar la ventana -->
@@ -58,6 +59,7 @@
         <div class="hud__jugador">
           <div class="hud__retrato"></div>
           <div class="hud__barras">
+            <div class="nivel"><b>Nv <span id="nivel">1</span></b><div class="exp"><i id="exp-relleno"></i></div></div>
             <div class="barra barra--pv"><div class="barra__resto" id="pv-resto"></div><div class="barra__relleno" id="pv-relleno"></div><span class="barra__texto" id="pv-texto">100/100</span></div>
             <div class="atb" id="atb">
               <div class="atb__seg"><i></i></div>
@@ -75,22 +77,45 @@
 
         <div class="hud__objetos">
           <div class="espiritu" id="espiritu" title="Espíritu Navideño">
-            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i>
           </div>
           <div class="inventario">
-            <span class="objeto objeto--galleta" title="Galletas (tecla 2)">🍪 <b id="num-galletas">0</b></span>
-            <span class="objeto" id="obj-llave" title="Llave estrella" hidden>🗝️</span>
-            <span class="objeto" id="obj-cascabel" title="Cascabel de Plata" hidden>🔔</span>
+            <span class="objeto" title="Galletas (tecla 2)"><i class="mini-icono" style="--i:0"></i><b id="num-galletas">0</b></span>
+            <span class="objeto" title="Cristales de aurora"><i class="mini-icono" style="--i:6"></i><b id="num-cristales">0</b></span>
+            <span class="objeto" title="Regalos perdidos"><i class="mini-regalo"></i><b id="num-regalos">0</b>/10</span>
           </div>
         </div>
       </header>
 
       <div class="ayuda-teclas" id="ayuda-teclas">
         <span><kbd>WASD</kbd> mover</span><span><kbd>Espacio</kbd> saltar</span><span><kbd>J</kbd> atacar</span>
-        <span><kbd>L</kbd> esquivar</span><span><kbd>1</kbd> magia</span><span><kbd>2</kbd> galleta</span><span><kbd>E</kbd> interactuar</span>
+        <span><kbd>L</kbd> esquivar</span><span><kbd>1</kbd><kbd>3</kbd> magias</span><span><kbd>2</kbd> galleta</span><span><kbd>E</kbd> interactuar</span><span><kbd>I</kbd> inventario</span>
       </div>
 
+      <div class="combo" id="combo"><b id="combo-num">2</b><span>GOLPES</span></div>
+
       <div class="cartel-zona" id="cartel-zona"><span id="cartel-texto"></span></div>
+      <div class="cartel-grande" id="cartel-grande"></div>
+      <div class="avisos" id="avisos"></div>
+
+      <!-- Presentación de jefes -->
+      <div class="tarjeta-jefe" id="tarjeta-jefe" hidden>
+        <div class="tarjeta-jefe__franja"></div>
+        <div class="tarjeta-jefe__texto">
+          <div class="tarjeta-jefe__titulo" id="tarjeta-titulo"></div>
+          <div class="tarjeta-jefe__nombre" id="tarjeta-nombre"></div>
+        </div>
+      </div>
+
+      <!-- Cinemáticas -->
+      <div class="cine" id="cine">
+        <div class="cine__img" id="cine-a"></div>
+        <div class="cine__img" id="cine-b"></div>
+        <div class="cine__neblina"></div>
+        <p class="cine__texto" id="cine-texto"></p>
+        <span class="cine__saltar"><kbd>Esc</kbd> saltar</span>
+      </div>
+      <div class="bandas"></div>
 
       <!-- ================= DIÁLOGO ================= -->
       <div class="dialogo" id="dialogo" hidden>
@@ -105,8 +130,8 @@
 
       <div class="aviso-objeto" id="aviso-objeto" hidden>
         <div class="aviso-objeto__rayos"></div>
-        <span class="aviso-objeto__icono" id="aviso-icono">⭐</span>
-        <p id="aviso-texto"></p>
+        <span class="aviso-objeto__icono" id="aviso-icono"></span>
+        <p><b id="aviso-titulo"></b><span id="aviso-texto"></span></p>
       </div>
 
       <!-- ================= PANTALLAS ================= -->
@@ -116,8 +141,10 @@
           <h1 class="logo" data-texto="FROSTBOUND">FROSTBOUND</h1>
           <p class="titulo__sub">Una leyenda de Nochebuena</p>
         </div>
-        <nav class="menu ventana">
+        <nav class="menu ventana" id="menu-titulo">
+          <button class="menu__boton" data-accion="continuar-partida" id="btn-continuar" hidden>Continuar</button>
           <button class="menu__boton" data-accion="jugar">Nueva partida</button>
+          <button class="menu__boton" data-accion="opciones">Opciones</button>
           <button class="menu__boton" data-accion="controles">Controles</button>
         </nav>
         <p class="parpadeo">Pulsa <kbd>Enter</kbd></p>
@@ -132,12 +159,16 @@
             <div><kbd>Espacio</kbd><span>Saltar (esquiva las bolas de nieve)</span></div>
             <div><kbd>J</kbd><span>Atacar con el bastón</span></div>
             <div><kbd>L</kbd><span>Esquivar (invulnerable un instante)</span></div>
-            <div><kbd>1</kbd><span>Magia: Estrella fugaz (gasta 1 ATB)</span></div>
+            <div><kbd>J</kbd><kbd>J</kbd><kbd>J</kbd><span>Combo de 3 golpes (y en el aire)</span></div>
+            <div><kbd>1</kbd><span>Estrella fugaz (1 ATB)</span></div>
+            <div><kbd>3</kbd><span>Ventisca (2 ATB, se desbloquea)</span></div>
             <div><kbd>2</kbd><span>Comer galleta (+40 PV)</span></div>
-            <div><kbd>E</kbd><span>Hablar, abrir, entrar y avanzar diálogos</span></div>
+            <div><kbd>E</kbd><span>Hablar, abrir, entrar, avanzar</span></div>
+            <div><kbd>I</kbd><span>Inventario, diario y logros</span></div>
             <div><kbd>P</kbd><span>Pausa</span></div>
+            <div>🎮<span>Mando: A saltar, X atacar, B esquivar, Y magia</span></div>
           </div>
-          <p class="ventana__nota">La barra <b>ATB</b> se carga sola y al golpear. Tus decisiones suman <b>Espíritu Navideño ✨</b>, y con 3 o más verás el final verdadero.</p>
+          <p class="ventana__nota">Esquiva <b>justo</b> antes de un golpe para activar la <b>esquiva perfecta</b>. La barra <b>ATB</b> se carga sola y al golpear. Tus decisiones suman <b>Espíritu Navideño ✨</b>: con 3 o más verás el final verdadero.</p>
           <button class="menu__boton" data-accion="volver">Volver</button>
         </div>
       </section>
@@ -147,6 +178,7 @@
           <h2 class="ventana__titulo">Pausa</h2>
           <nav class="menu">
             <button class="menu__boton" data-accion="continuar">Continuar</button>
+            <button class="menu__boton" data-accion="opciones">Opciones</button>
             <button class="menu__boton" data-accion="titulo">Volver al título</button>
           </nav>
         </div>
@@ -173,12 +205,63 @@
         </nav>
       </section>
 
+      <!-- Mapa del mundo -->
+      <section class="pantalla pantalla--mapa" id="pantalla-mapa">
+        <h2 class="mapa__titulo">Islas de Escarcha</h2>
+        <div class="mapa" id="mapa">
+          <svg class="mapa__ruta" id="mapa-ruta" viewBox="0 0 900 400"></svg>
+          <div class="mapa__noel" id="mapa-noel"></div>
+        </div>
+        <p class="mapa__ayuda"><kbd>A</kbd><kbd>D</kbd> elegir · <kbd>E</kbd> viajar · <kbd>Esc</kbd> cerrar</p>
+      </section>
+
+      <!-- Inventario -->
+      <section class="pantalla pantalla--inventario" id="pantalla-inventario">
+        <div class="inventario-v ventana">
+          <nav class="pestanas" id="pestanas">
+            <button class="pestana" data-pestana="objetos">Objetos</button>
+            <button class="pestana" data-pestana="diario">Diario</button>
+            <button class="pestana" data-pestana="logros">Logros</button>
+          </nav>
+          <aside class="inv-estado" id="inv-estado"></aside>
+          <div class="inv-contenido">
+            <div id="inv-lista"></div>
+            <div class="inv-desc" id="inv-desc"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Opciones -->
+      <section class="pantalla pantalla--pausa" id="pantalla-opciones">
+        <div class="ventana">
+          <h2 class="ventana__titulo">Opciones</h2>
+          <nav class="menu" id="menu-opciones"></nav>
+        </div>
+      </section>
+
+      <!-- Créditos -->
+      <section class="pantalla pantalla--creditos" id="pantalla-creditos">
+        <div class="creditos" id="creditos">
+          <h1 class="logo" data-texto="FROSTBOUND">FROSTBOUND</h1>
+          <p>Una leyenda de Nochebuena</p>
+          <h3>Idea, diseño y dirección</h3><p>angelcarneros</p>
+          <h3>Historia y guion</h3><p>angelcarneros<br>con ayuda de Claude</p>
+          <h3>Programación</h3><p>HTML, CSS y JavaScript<br>angelcarneros · asistido por Claude</p>
+          <h3>Arte pixel</h3><p>Generado con Gemini<br>a partir de prompts y diseños propios</p>
+          <h3>Reparto</h3><p>Noel · Mara · Bram · Pip<br>El General Cascanueces<br>Elías, el último guardián<br>y el Frost King</p>
+          <h3>Agradecimientos</h3><p>A quien deja una silla libre en la mesa.</p>
+          <h3>Gracias por jugar</h3><p>¡Feliz Navidad! ❄</p>
+        </div>
+      </section>
+
       <div class="fundido" id="fundido"></div>
     </main>
   </div>
 
   <script src="js/datos.js"></script>
   <script src="js/dialogos.js"></script>
+  <script src="js/sonido.js"></script>
   <script src="js/juego.js"></script>
+  <script src="js/interfaz.js"></script>
 </body>
 </html>
